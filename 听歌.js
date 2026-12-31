@@ -204,6 +204,47 @@
 #jhm-panel.editing :is(.jhm-sr,.jhm-sec,.jhm-list,.jhm-ft){display:none}
 @media(prefers-reduced-motion:reduce){#jhm-panel.on{animation:none}}
 `;
+  css.textContent += `
+#jhm-panel .jhm-hd{margin-right:142px;padding:16px 18px;font-size:20px}
+#jhm-panel .jhm-hd:before{content:"曲";font:16px serif;height:26px;width:23px}
+#jhm-panel .jhm-hd{letter-spacing:.15em}
+#jhm-panel .jhm-hd:before{content:"♪";font:19px Georgia}
+#jhm-panel .tools{top:12px;right:10px}
+#jhm-panel .tools button{display:grid;place-items:center}
+#jhm-panel svg{width:19px;height:19px;pointer-events:none;display:block}
+#jhm-panel #jhm-sleep{color:var(--accent);font:13px system-ui;min-width:34px}
+#jhm-panel #jhm-snooze{position:absolute;z-index:6;right:12px;top:51px;padding:7px;background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:0 6px 24px #0002;font-size:13px}
+#jhm-panel #jhm-snooze button{display:block;text-align:left;padding:9px 18px;width:100%}
+#jhm-panel .jhm-sec{gap:2px;padding:7px 13px 3px}
+#jhm-panel .jhm-pick{margin-left:auto;gap:1px}
+#jhm-panel .jhm-sec button{font-size:13px;color:var(--dim);white-space:nowrap}
+#jhm-panel .jhm-sec button.active{color:var(--accent);font-weight:600}
+#jhm-panel .jhm-list{height:clamp(118px,26dvh,225px);scrollbar-width:none}
+#jhm-panel .jhm-list::-webkit-scrollbar{display:none}
+#jhm-panel .jhm-row{padding:9px 68px 9px 26px}
+#jhm-panel .jhm-row :is(.n,.a){overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:0}
+#jhm-panel .jhm-row .x,#jhm-panel .jhm-row .star{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:39px;display:grid;place-items:center;padding:0;color:var(--dim)}
+#jhm-panel .jhm-row .star{right:34px}
+#jhm-panel .jhm-row .star svg{width:16px}
+#jhm-panel .jhm-row .star.liked{color:var(--accent)}
+#jhm-panel .liked svg{fill:currentColor}
+#jhm-panel .jhm-row .x svg{width:14px;opacity:.72}
+#jhm-panel .jhm-ft{padding:12px 19px 9px}
+#jhm-panel .jhm-ctl{justify-content:space-around;gap:6px}
+#jhm-panel .jhm-ctl span{width:40px;height:40px}
+#jhm-panel #jhm-pp{width:46px;height:46px;box-shadow:0 3px 10px #0001}
+#jhm-panel #jhm-pp svg{width:22px;height:22px;fill:currentColor}
+#jhm-panel .jhm-bar{margin:13px 0 7px}
+#jhm-panel .jhm-time{font:11px system-ui;font-variant-numeric:tabular-nums;margin-bottom:0}
+#jhm-panel #jhm-credit{font-size:11px}
+#jhm-panel #jhm-undo{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);white-space:nowrap;z-index:7;padding:9px 17px;font-size:13px;border-radius:22px}
+#jhm-panel .jhm-now:empty:after{content:"点一首歌，听一会儿"}
+#jhm-panel #jhm-kw{min-height:34px}
+#jhm-panel .jhm-sr{border:1px solid var(--line)}
+#jhm-panel .jhm-sr:focus-within{border-color:var(--accent)}
+#jhm-panel #jhm-kw:focus{outline:none}
+@media(max-width:365px){#jhm-panel .jhm-sec{padding-inline:7px}#jhm-panel #jhm-sel{max-width:74px}#jhm-panel .jhm-hd{margin-right:130px}}
+`;
   D.head.appendChild(css);
 
   /* ---------- 结构 ---------- */
@@ -218,7 +259,9 @@
   p.id = 'jhm-panel';
   p.innerHTML = `
     <div class="jhm-hd">聽曲</div>
-    <div class="tools"><button id="jhm-settings" aria-expanded="false">设置</button><button id="jhm-close" aria-label="收起播放器">×</button></div>
+    <button id="jhm-undo" hidden>已移出曲单　撤销</button>
+    <div id="jhm-snooze" hidden><button data-min="15">15 分钟后暂停</button><button data-min="30">30 分钟后暂停</button><button data-min="60">60 分钟后暂停</button><button data-min="0">取消定时</button></div>
+    <div class="tools"><button id="jhm-sleep" aria-label="睡眠定时" title="睡眠定时"></button><button id="jhm-settings" aria-expanded="false">设置</button><button id="jhm-close" aria-label="收起播放器">×</button></div>
     <section hidden id="jhm-prefs">
       <label>网易云线路<select id="jhm-route"><option value="auto">自动优选</option><option value="inj">Injahow 优先</option><option value="qi">七杰优先</option><option value="gd">仅 GD</option></select></label>
       <div id="jhm-report" style="font-size:12px;display:block;overflow-wrap:anywhere"></div>
@@ -232,7 +275,7 @@
       <button id="jhm-go">寻曲</button>
     </div>
     <div class="jhm-sec">
-      <span id="jhm-lbl">曲　单</span>
+      <button id="jhm-back" title="回到曲单"><span id="jhm-lbl">曲单</span></button><button id="jhm-liked">收藏</button>
       <span class="jhm-pick">源
         <select id="jhm-sel" title="换个音源再找">
           ${SOURCES.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}
@@ -245,9 +288,9 @@
       <div class="jhm-bar" id="jhm-bar"><i id="jhm-fill"></i></div>
       <div class="jhm-time"><span id="jhm-t1">00:00</span><span id="jhm-t2">00:00</span></div>
       <div class="jhm-ctl">
-        <span id="jhm-prev">⏮︎</span><span class="pp" id="jhm-pp">▷</span><span id="jhm-next">⏭︎</span>
-        <span class="play-mode" id="jhm-modebtn" role="button" tabindex="0"></span>
-        <span id="jhm-back" title="回到曲单">≡</span>
+        <span class="play-mode" id="jhm-modebtn" role="button" tabindex="0"></span><span id="jhm-prev">⏮︎</span><span class="pp" id="jhm-pp">▷</span><span id="jhm-next">⏭︎</span>
+        
+        
         <span id="jhm-lrcbtn" title="悬浮歌词">词</span>
       </div>
       <div class="jhm-src" id="jhm-credit">GD 音乐台 · QJQQ · Injahow · 七杰</div>
@@ -284,10 +327,56 @@
   }
   settings.onclick=()=>showPrefs(prefs.hidden);
   $('jhm-close').onclick=()=>{p.classList.remove('on');positionLyric()};
-  for(const [id,title] of Object.entries({prev:'上一首',next:'下一首',pp:'播放或暂停',back:'返回曲单',lrcbtn:'悬浮歌词'})){
+  for(const [id,title] of Object.entries({prev:'上一首',next:'下一首',pp:'播放或暂停',lrcbtn:'悬浮歌词'})){
     const el=$('jhm-'+id);el.title=title;el.setAttribute('aria-label',title);el.setAttribute('role','button');el.tabIndex=0;
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};
   }
+  function glyph(name){
+    const paths={
+      list:'M3 10V8a3 3 0 0 1 3-3h14m-4-4 4 4-4 4M21 14v2a3 3 0 0 1-3 3H4m4-4-4 4 4 4',
+      single:'M5 7a8 8 0 1 1-1 8M5 2v5h5M11 10l2-1v6',
+      random:'M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 5-3h2m-3-3 3 3-3 3',
+      prev:'M5 5v14M19 5 8 12l11 7Z',next:'M19 5v14M5 5l11 7-11 7Z',
+      play:'M7 4.5 19 12 7 19.5Z',pause:'M7 5h3v14H7zM14 5h3v14h-3z',
+      moon:'M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z',
+      x:'M6 6 18 18M6 18 18 6',heart:'M12 21 3.8 13C-2 6 7 0 12 7c5-7 14-1 8.2 6Z'
+    };
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+  }
+  for(const name of ['prev','next'])$('jhm-'+name).innerHTML=glyph(name);
+  $('jhm-close').innerHTML=glyph('x');
+  function playing(on){
+    $('jhm-pp').innerHTML=glyph(on?'pause':'play');
+    ball.classList.toggle('playing',on);
+  }
+  playing(false);
+  let deadline=0,clockId,undoId,removed,onlyLiked=false;
+  const sleepBtn=$('jhm-sleep'),menu=$('jhm-snooze'),undo=$('jhm-undo');
+  sleepBtn.innerHTML=glyph('moon');
+  sleepBtn.onclick=()=>{menu.hidden=!menu.hidden};
+  p.addEventListener('click',e=>{if(!sleepBtn.contains(e.target))menu.hidden=true});
+  function checkSleep(){
+    if(!deadline)return;
+    const left=deadline-Date.now();
+    if(left>0){sleepBtn.textContent=Math.ceil(left/60000)+' 分';return}
+    deadline=0;W.clearInterval(clockId);sleepBtn.innerHTML=glyph('moon');
+    track++;audio.pause();playing(false);$('jhm-credit').textContent='定时已到 · 已暂停';
+  }
+  menu.onclick=e=>{
+    const b=e.target.closest('[data-min]');if(!b)return;
+    W.clearInterval(clockId);deadline=0;sleepBtn.innerHTML=glyph('moon');
+    if(+b.dataset.min){deadline=Date.now()+60000*Number(b.dataset.min);checkSleep();clockId=W.setInterval(checkSleep,1000)}
+  };
+  D.addEventListener('visibilitychange',checkSleep);
+  $('jhm-liked').onclick=()=>{seq++;onlyLiked=!onlyLiked;mode='queue';render()};
+  undo.onclick=()=>{
+    if(!removed)return;
+    const {song,index}=removed;
+    if(!queue.some(t=>ident(t)===ident(song))){
+      queue.splice(index,0,song);if(cur>=index)cur++;saveQueue();
+    }
+    removed=null;undo.hidden=true;seq++;mode='queue';render();
+  };
   let queue = [], cur = -1, mode = 'queue', results = [];
   let lrcLines = [], lrcIdx = -1, lrcToken = 0;
 
@@ -364,7 +453,7 @@
   function paintPlayMode() {
     const btn = $('jhm-modebtn');
     const meta = PLAY_MODE_META[playMode];
-    btn.textContent = meta.icon;
+    btn.innerHTML = glyph(playMode);
     btn.title = meta.label + '（点击切换）';
     btn.setAttribute('aria-label', '播放模式：' + meta.label);
     btn.dataset.mode = playMode;
@@ -818,7 +907,7 @@
         if(!isCurrent())return;
         note('播放',names[id]);credit.textContent='播放 · '+names[id];
         $('jhm-now').textContent=t.name+' · '+artist(t);
-        $('jhm-pp').textContent='‖';ball.classList.add('playing');
+        playing(true);ball.classList.add('playing');
         if(lrcOn)loadLyric(t);
         return;
       }catch(e){
@@ -1011,6 +1100,11 @@
   function render() {
     const box = $('jhm-box'), arr = mode === 'queue' ? queue : results;
     $('jhm-lbl').textContent = mode === 'queue' ? '曲单 · '+queue.length : '搜索 · '+results.length;
+    const liked=queue.filter(t=>t.jhmLiked===true).length;
+    $('jhm-liked').textContent='收藏 '+liked;
+    $('jhm-liked').classList.toggle('active',onlyLiked&&mode==='queue');
+    $('jhm-back').classList.toggle('active',!onlyLiked&&mode==='queue');
+    if(mode==='queue'&&onlyLiked&&!liked){box.innerHTML='<div class="jhm-tip">还没有收藏<br>点曲目旁的爱心，把喜欢的歌留在这里。</div>';return}
     if (!arr.length) {
       box.innerHTML = `<div class="jhm-tip">${mode === 'queue'
         ? '曲单空空。<br>搜一首，或等他哼一句。'
@@ -1019,21 +1113,25 @@
             : '「' + esc(LABEL(curSrc)) + '」没有这首。<br>右上角换个源再找。')}</div>`;
       return;
     }
-    box.innerHTML = arr.map((t, i) => `
+    box.innerHTML = arr.map((t, i) => mode==="queue"&&onlyLiked&&!t.jhmLiked?"":`
       <div class="jhm-row ${mode === 'queue' && i === cur ? 'cur' : ''}"
            style="animation-delay:${Math.min(i, 9) * .035}s" data-i="${i}">
         <div class="n">${esc(t.name)}</div>
         <div class="a">${esc(artist(t))}<span class="jhm-tag">${esc(LABEL(srcOf(t)))}</span></div>
-        ${mode === 'queue' ? '<span class="x" data-x="' + i + '">✕</span>' : ''}
+        ${mode === 'queue' ? '<button aria-label="切换收藏" class="star '+(t.jhmLiked?'liked':'')+'" data-star="'+i+'">'+glyph('heart')+'</button><button aria-label="移出曲单" class="x" data-x="' + i + '">'+glyph('x')+'</button>' : ''}
       </div>`).join('');
   }
   render();
-
+  $('jhm-now').textContent=queue[cur]?queue[cur].name+' · '+artist(queue[cur]):'';
   $('jhm-box').addEventListener('click', e => {
+    const star=e.target.closest('[data-star]');
+    if(star){const song=queue[+star.dataset.star];song.jhmLiked=!song.jhmLiked;saveQueue();render();return}
     const x = e.target.closest('[data-x]');
     if (x) {
       e.stopPropagation();
       const i = +x.dataset.x;
+      removed={song:queue[i],index:i};undo.hidden=false;W.clearTimeout(undoId);
+      undoId=W.setTimeout(()=>{undo.hidden=true;removed=null},8000);
       queue.splice(i, 1);
       if (cur === i) {
         cur = -1; track++; audio.pause();audio.removeAttribute("src");audio.load(); $('jhm-now').textContent = '—';
@@ -1046,7 +1144,7 @@
     const i = +row.dataset.i;
     if (mode === 'queue') play(i);
     else {
-      const t = results[i];
+      onlyLiked=false;const t = results[i];
       const at = queue.findIndex(q => key(q) === key(t));
       if (at >= 0) { mode = 'queue'; render(); play(at); }
       else { queue.push(t); saveQueue(); mode = 'queue'; render(); play(queue.length - 1); }
@@ -1064,7 +1162,7 @@
     $('jhm-fill').style.width = '0%';
     mode = 'queue'; render();
     const ticket=++track;
-    $('jhm-pp').textContent='▷';ball.classList.remove('playing');
+    playing(false);ball.classList.remove('playing');
     audio.pause(); audio.removeAttribute('src');audio.load();clearLyric();
     await startTrack(t,ticket);
   }
@@ -1076,6 +1174,7 @@
   }
 
   function next(fromEnded = false) {
+    if(fromEnded&&deadline&&Date.now()>=deadline){checkSleep();return}
     if (!queue.length) return;
     if (fromEnded && playMode === 'single') {
       audio.currentTime = 0;
@@ -1096,12 +1195,12 @@
 
   $('jhm-pp').onclick = () => {
     if (!audio.src) { if (queue.length) play(cur < 0 ? 0 : cur); return; }
-    if (audio.paused) { audio.play(); $('jhm-pp').textContent = '‖'; ball.classList.add('playing'); }
-    else { audio.pause(); $('jhm-pp').textContent = '▷'; ball.classList.remove('playing'); }
+    if (audio.paused) { audio.play().catch(()=>{if(!cleaned){playing(false);$('jhm-now').textContent='请重新点选曲目'}}); playing(true); ball.classList.add('playing'); }
+    else { audio.pause(); playing(false); ball.classList.remove('playing'); }
   };
-  $('jhm-next').onclick = next;
+  $('jhm-next').onclick = () => next(false);
   $('jhm-prev').onclick = prev;
-  $('jhm-back').onclick = () => { seq++; mode = 'queue'; render(); };
+  $('jhm-back').onclick = () => { onlyLiked=false;seq++; mode = 'queue'; render(); };
   audio.addEventListener('error',()=>{if(cleaned||!audio.getAttribute('src'))return;
     $('jhm-now').textContent='音频加载失败，点曲目重试或换源';ball.classList.remove('playing');$('jhm-pp').textContent='▷'});
   audio.addEventListener('ended', () => next(true));
@@ -1194,7 +1293,7 @@
   /* ---------- 开关 ---------- */
   ball.onclick = () => {
     if (suppressBallClick) return;
-    p.classList.toggle('on');
+    menu.hidden=true;p.classList.toggle('on');
     if (p.classList.contains('on')) {
       seq++;mode='queue';render();status();
       positionPanel();
@@ -1213,6 +1312,7 @@
     if(cleaned)return;
     cleaned=true; ++track; ++seq; ++lrcToken;
     const safe=fn=>{try{fn()}catch(e){console.warn('[听曲]',e)}};
+    D.removeEventListener('visibilitychange',checkSleep);W.clearTimeout(undoId);W.clearInterval(clockId);
     safe(()=>watcher?.disconnect());
     safe(()=>W.clearInterval(timer));
     for(const el of [ball,L,p,css])safe(()=>el.remove());
