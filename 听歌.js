@@ -11,7 +11,7 @@
      官方 2026-06-26 标注的稳定源：netease、joox、bilibili。
      kuwo 已掉出稳定名单，tidal/qobuz/spotify/ytmusic 多半查得到、拿不到链接。 */
   const SOURCES = [
-    { id: 'auto',     label: '聚合' },
+    { id: 'auto',     label: '自动' },
     { id: 'netease',  label: '网易云' },
     { id: 'joox',     label: 'JOOX' },
     { id: 'bilibili', label: '哔哩' },
@@ -172,6 +172,7 @@
       </span>
     </div>
     <div class="jhm-list" id="jhm-box"><div class="jhm-tip">曲单空空。<br>搜一首，或等他哼一句。</div></div>
+    <div style="font-size:12px;padding:4px;color:#795331"><div id="jhm-save" role="status"></div><button type="button" id="jhm-out">导出歌单</button> <button type="button" id="jhm-in">合并导入</button><input type="file" accept=".json" hidden id="jhm-file"></div>
     <div class="jhm-ft">
       <div class="jhm-now" id="jhm-now">—</div>
       <div class="jhm-bar" id="jhm-bar"><i id="jhm-fill"></i></div>
@@ -194,37 +195,60 @@
   let lrcLines = [], lrcIdx = -1, lrcToken = 0;
 
   /* ---------- 歌单持久化 ---------- */
-  function loadQueue() {
-    try {
-      const raw = W.localStorage.getItem(QUEUE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      const songs = Array.isArray(saved) ? saved : saved && saved.queue;
-      if (!Array.isArray(songs)) throw new Error('歌单格式无效');
-
-      queue = songs.filter(song =>
-        song && typeof song === 'object' && song.id != null && typeof song.name === 'string'
-      );
-      const savedIndex = Array.isArray(saved) ? -1 : Number(saved.currentIndex);
-      cur = Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < queue.length
-        ? savedIndex
-        : -1;
-    } catch (err) {
-      console.warn('[听曲] 恢复本地歌单失败，已忽略损坏的数据', err);
-      queue = [];
-      cur = -1;
-      try { W.localStorage.removeItem(QUEUE_KEY); } catch (e) {}
-    }
+  const localKey='jhm-player-queue-v2', scope={type:'global'}, field='jhm_playlist_v2';
+  const ident=t=>(t.source||'netease')+':'+t.id;
+  let localOK=true, cloudOK=true, stamp=0, warning='', seq=0, track=0;
+  function decode(raw){
+    if(raw==null) return null;
+    const v=typeof raw==='string'?JSON.parse(raw):raw;
+    const list=Array.isArray(v)?v:v.queue;
+    if(!Array.isArray(list)||!list.every(t=>t&&['number','string'].includes(typeof t.id)&&typeof t.name==='string'&&(!t.source||typeof t.source==='string'))) throw Error('无效歌单');
+    return {queue:list,currentIndex:Number.isInteger(v.currentIndex)&&v.currentIndex>=0&&v.currentIndex<list.length?v.currentIndex:-1,time:Number.isSafeInteger(v.time)?v.time:0};
   }
-
-  function saveQueue() {
-    try {
-      W.localStorage.setItem(QUEUE_KEY, JSON.stringify({ queue, currentIndex: cur }));
-    } catch (err) {
-      console.warn('[听曲] 保存本地歌单失败', err);
-    }
+  function status(){
+    $('jhm-save').textContent=queue.length+' 首 · '+(localOK?'本地可用':'本地异常')+' · '+(cloudOK?'酒馆变量可用':'酒馆未写入')+warning;
   }
-
+  function saveQueue(){
+    stamp=Math.max(Date.now(),stamp+1);
+    const raw=JSON.stringify({queue,currentIndex:cur,time:stamp});
+    if(localOK)try{W.localStorage.setItem(localKey,raw)}catch(e){localOK=false;console.warn(e)}
+    if(cloudOK)try{
+      updateVariablesWith(v=>{v[field]=raw;return v},scope);
+      if(getVariables(scope)[field]!==raw)throw Error('未写入');
+    }catch(e){cloudOK=false;console.warn(e)}
+    status();
+  }
+  function merge(list){
+    const seen=new Set(queue.map(ident));
+    for(const t of list)if(!seen.has(ident(t))){queue.push(t);seen.add(ident(t))}
+  }
+  function loadQueue(){
+    let a,b,old;
+    try{a=decode(W.localStorage.getItem(localKey))}catch(e){localOK=false;console.warn(e)}
+    try{b=decode(getVariables(scope)[field])}catch(e){cloudOK=false;console.warn(e)}
+    if(!a)try{old=decode(W.localStorage.getItem(QUEUE_KEY))}catch(e){warning=' · 旧记录异常，已保留'}
+    const best=b&&(!a||b.time>a.time)?b:a;
+    if(best){queue=best.queue.slice();cur=best.currentIndex;stamp=best.time}
+    const before=queue.length;
+    if(old&&!best){queue=old.queue;cur=old.currentIndex}
+    else if(old&&best&&localOK)merge(old.queue);
+    if(queue.length!==before||(a&&!b&&cloudOK))saveQueue();
+    else if(b&&best===b&&localOK&&(!a||a.time<b.time)){
+      try{W.localStorage.setItem(localKey,JSON.stringify(b))}catch(e){localOK=false}
+    }
+    status();
+  }
+  $('jhm-out').onclick=()=>{
+    const a=D.createElement('a');a.href=W.URL.createObjectURL(new W.Blob([JSON.stringify({queue,currentIndex:cur})],{type:'application/json'}));
+    a.download='听曲歌单-'+Date.now()+'.json';a.click();setTimeout(()=>W.URL.revokeObjectURL(a.href),30000);
+  };
+  $('jhm-in').onclick=()=>$('jhm-file').click();
+  $('jhm-file').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{const data=decode(await f.text());if(cleaned)return;merge(data.queue);saveQueue();seq++;mode='queue';render()}
+    catch(err){W.alert('无法读取歌单，请选择导出的 JSON 文件。')}
+    finally{e.target.value=''}
+  };
   loadQueue();
 
   /* ---------- 播放模式 ---------- */
@@ -580,31 +604,39 @@
       },
       body
     } : { headers: { accept: 'application/json, text/javascript, */*; q=0.01' } }, API_TIMEOUT);
-    const text = await response.text();
+    const bodyText=await response.text();
     let data;
-    try { data = JSON.parse(text); }
-    catch (err) { throw new Error(target.label + ' 返回非 JSON（HTTP ' + response.status + '）'); }
-    if (!response.ok) throw new Error(target.label + ' HTTP ' + response.status);
-    if (q.types === 'search' && !Array.isArray(data)) throw new Error(target.label + ' 搜索返回格式异常');
-    if (data && typeof data === 'object' && (data.error || data.code === -1)) throw new Error(target.label + ' 返回错误');
+    try{data=JSON.parse(bodyText)}catch{}
+    if(response.status===429||Number(data?.code)===429||(!Array.isArray(data)&&/限频|请求过于频繁|too many requests|rate limit/i.test(String(data?.message||data?.msg||data?.error||(!data?bodyText.slice(0,300):''))))){
+      const delay=response.headers.get('Retry-After');
+      until=Date.now()+(Number(delay)>0?Number(delay)*1000:Math.max(0,Date.parse(delay)-Date.now())||60000);
+      throw Error('服务限频');
+    }
+    if(!response.ok)throw Error('接口 HTTP '+response.status);
+    if(!data||typeof data!=='object'||(q.types==='search'&&!Array.isArray(data)))throw Error('接口返回异常');
+    if(data.error||data.code===-1)throw Error('音源返回错误');
     return data;
   }
-
-  async function api(q) {
-    const order = [preferredApiTarget];
-    for (let i = 0; i < API_TARGETS.length; i++) if (!order.includes(i)) order.push(i);
-    let lastError;
-    for (const index of order) {
-      try {
-        const data = await requestApi(API_TARGETS[index], q);
-        preferredApiTarget = index;
-        return data;
-      } catch (err) {
-        lastError = err;
-        console.warn('[听曲] ' + API_TARGETS[index].label + ' 请求失败', err);
+  let until=0;
+  const pending=new Map();
+  function explain(e){
+    if(until>Date.now())return '服务限频，'+Math.ceil((until-Date.now())/1000)+' 秒后再试';
+    return e?.name==='AbortError'?'请求超时，请稍后重试':e instanceof TypeError?'连接失败，请检查网络或接口':e?.message||'请求失败';
+  }
+  async function api(q){
+    if(Date.now()<until)throw Error('服务限频');
+    const k=JSON.stringify(q);
+    if(pending.has(k))return pending.get(k);
+    const job=(async()=>{
+      try{return await requestApi(API_TARGETS[preferredApiTarget],q)}
+      catch(e){
+        if(until>Date.now()||/HTTP 4/.test(e.message))throw e;
+        const next=preferredApiTarget===0?2:0;
+        const result=await requestApi(API_TARGETS[next],q);
+        preferredApiTarget=next;return result;
       }
-    }
-    throw lastError || new Error('音乐 API 不可用');
+    })().finally(()=>pending.delete(k));
+    pending.set(k,job);return job;
   }
   const artist = t => Array.isArray(t.artist) ? t.artist.join(' / ') : (t.artist || '');
   const srcOf  = t => t.source || 'netease';
@@ -624,30 +656,13 @@
     return list;
   }
 
-  /* 聚合模式：几个源同时搜，轮流各取一首，保证每个源都能露脸。 */
-  async function searchAll(kw, n) {
-    const per = Math.max(6, Math.ceil(n / 2));
-    const settled = await Promise.allSettled(AUTO.map(s => searchOne(s, kw, per)));
-    const lists = settled.map((r, i) => {
-      if (r.status === 'fulfilled') return r.value;
-      console.warn('[听曲] 源 ' + AUTO[i] + ' 取不到', r.reason);
-      return [];
-    });
-    if (!lists.some(l => l.length)) {
-      if (settled.every(r => r.status === 'rejected')) throw settled[0].reason;
-      return [];
+  async function searchAll(kw,n){
+    for(const source of AUTO.slice(0,2)){
+      const list=await searchOne(source,kw,n);
+      if(list.length)return list;
     }
-    const out = [], seen = new Set();
-    for (let i = 0; i < per; i++) {
-      for (const list of lists) {
-        const t = list[i];
-        if (!t || seen.has(key(t))) continue;
-        seen.add(key(t)); out.push(t);
-      }
-    }
-    return out;
+    return [];
   }
-
   const search = (kw, n = 20) => curSrc === 'auto' ? searchAll(kw, n) : searchOne(curSrc, kw, n);
 
   /* 原词搜不到时，去掉括注、破折号再试一次 */
@@ -664,14 +679,14 @@
     return r;
   }
 
-  const BRS = [BR, '128', '999'];
+  const BRS = [BR, '128'];
 
   async function urlOf(t, brs) {
     for (const br of (brs || BRS)) {
       try {
         const r = await api({ types: 'url', source: srcOf(t), id: t.id, br });
         if (r && r.url) return r.url.replace(/^http:/, 'https:');
-      } catch (err) { console.warn('[听曲] 取链失败 br=' + br, err); }
+      } catch (err) { throw err; }
     }
     return '';
   }
@@ -685,15 +700,16 @@
     const kw = (t.name + ' ' + artist(t)).trim();
     const others = AUTO.filter(s => s !== srcOf(t));
     if (curSrc !== 'auto' && !others.includes(curSrc) && curSrc !== srcOf(t)) others.unshift(curSrc);
-    for (const s of others) {
+    for (const s of others.slice(0,1)) {
       try {
         const r = await api({ types: 'search', source: s, name: kw, count: 5, pages: 1 });
         if (!Array.isArray(r) || !r.length) continue;
-        const cand = r.find(x => norm(x.name) === norm(t.name)) || r[0];
+        const cand = r.find(x => norm(x.name) === norm(t.name)) ;
+        if(!cand) continue;
         cand.source = cand.source || s;
         u = await urlOf(cand, ['320']);
         if (u) { console.info('[听曲] 本源无链，改用 ' + s); return u; }
-      } catch (err) { console.warn('[听曲] 换源 ' + s + ' 失败', err); }
+      } catch (err) { throw err; }
     }
     return '';
   }
@@ -799,7 +815,7 @@
       box.innerHTML = `<div class="jhm-tip">${mode === 'queue'
         ? '曲单空空。<br>搜一首，或等他哼一句。'
         : (curSrc === 'auto'
-            ? '几个源都没有。<br>换个写法，或单点某个源试试。'
+            ? '自动搜索无结果。<br>换个写法，或单点某个源试试。'
             : '「' + esc(LABEL(curSrc)) + '」没有这首。<br>右上角换个源再找。')}</div>`;
       return;
     }
@@ -820,7 +836,7 @@
       const i = +x.dataset.x;
       queue.splice(i, 1);
       if (cur === i) {
-        cur = -1; audio.pause(); $('jhm-now').textContent = '—';
+        cur = -1; track++; audio.pause();audio.removeAttribute("src");audio.load(); $('jhm-now').textContent = '—';
         ball.classList.remove('playing'); clearLyric();
       } else if (cur > i) cur--;
       saveQueue();
@@ -840,20 +856,21 @@
   /* ---------- 播放 ---------- */
   async function play(i) {
     if (i < 0 || i >= queue.length) return;
-    cur = i;
+    seq++; cur = i;
     saveQueue();
     const t = queue[i];
     $('jhm-now').textContent = '⟨载⟩ ' + t.name;
     $('jhm-t1').textContent = $('jhm-t2').textContent = '00:00';
     $('jhm-fill').style.width = '0%';
     mode = 'queue'; render();
-    loadLyric(t);                       // 和取链并行，不必等
-
-    let u = '';
-    try { u = await resolve(t); }
-    catch (err) { console.warn('[听曲] 取链异常', err); }
-    if (!u) { $('jhm-now').textContent = '各源均无链接：' + t.name; return; }
-
+    const ticket=++track;
+    audio.pause(); audio.removeAttribute('src');audio.load();clearLyric();
+    let u;
+    try{u=await resolve(t)}
+    catch(e){if(!cleaned&&ticket===track)$('jhm-now').textContent=explain(e);return}
+    if(cleaned||ticket!==track||queue[cur]!==t)return;
+    if(!u){$('jhm-now').textContent='没有可用链接，请换源';return}
+    if(lrcOn)loadLyric(t);
     audio.loop = playMode === 'single';
     audio.src = u;
     $('jhm-now').innerHTML = esc(t.name) + '　·　' + esc(artist(t)) +
@@ -867,7 +884,7 @@
       /* play() 被 load 打断时也会 reject，但声音其实已经出来了。
          等一拍，只有真的停着才算失败。 */
       setTimeout(() => {
-        if (!audio.paused) return;
+        if (cleaned || ticket!==track || !audio.paused) return;
         console.warn('[听曲] 播放被拒', err);
         $('jhm-now').textContent = (err && err.name === 'NotAllowedError')
           ? '浏览器拦了自动播放，点一下 ▷' : '播放失败：' + t.name;
@@ -909,7 +926,9 @@
   };
   $('jhm-next').onclick = next;
   $('jhm-prev').onclick = prev;
-  $('jhm-back').onclick = () => { mode = 'queue'; render(); };
+  $('jhm-back').onclick = () => { seq++; mode = 'queue'; render(); };
+  audio.addEventListener('error',()=>{if(cleaned||!audio.getAttribute('src'))return;
+    $('jhm-now').textContent='音频加载失败，点曲目重试或换源';ball.classList.remove('playing');$('jhm-pp').textContent='▷'});
   audio.addEventListener('ended', () => next(true));
   const fmt = s => {
     if (!isFinite(s) || s < 0) return '00:00';
@@ -936,12 +955,14 @@
   async function doSearch() {
     const kw = $('jhm-kw').value.trim(); if (!kw) return;
     $('jhm-box').innerHTML = '<div class="jhm-tip">寻曲中……</div>';
-    try {
-      results = await searchSmart(kw, 20);
-      mode = 'search'; render();
-    } catch (err) {
-      console.warn('[听曲]', err);
-      $('jhm-box').innerHTML = '<div class="jhm-tip">取不到。可能是限频（五分钟五十次），<br>歇一会儿，或换个源再试。</div>';
+    const id=++seq;
+    try{
+      const rows=await searchSmart(kw,20);
+      if(cleaned||id!==seq)return;
+      results=rows;mode='search';render();
+    }catch(e){
+      if(cleaned||id!==seq)return;
+      $('jhm-box').innerHTML='<div class="jhm-tip">'+esc(explain(e))+'</div>';
     }
   }
   $('jhm-go').onclick = doSearch;
@@ -955,6 +976,7 @@
       if (!r.length) { console.warn('[听曲] 未找到：' + kw); return; }
       const t = r[0];
       if (queue.some(q => key(q) === key(t))) return;
+      if(cleaned)return;
       queue.push(t);
       saveQueue();
       if (mode === 'queue') render();
@@ -999,6 +1021,7 @@
     if (suppressBallClick) return;
     p.classList.toggle('on');
     if (p.classList.contains('on')) {
+      seq++;mode='queue';render();status();
       positionPanel();
       setTimeout(() => $('jhm-kw').focus(), 260);
     }
