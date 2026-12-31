@@ -557,7 +557,8 @@
     <div id="jhm-snooze" hidden><button data-min="15">15 分钟后暂停</button><button data-min="30">30 分钟后暂停</button><button data-min="60">60 分钟后暂停</button><button data-min="0">取消定时</button></div>
     <div class="tools"><button id="jhm-sleep" aria-label="睡眠定时" title="睡眠定时"></button><button id="jhm-settings" aria-expanded="false">设置</button><button id="jhm-close" aria-label="收起播放器">×</button></div>
     <section hidden id="jhm-prefs">
-      <label>网易云线路<select id="jhm-route"><option value="auto">自动优选</option><option value="inj">Injahow 优先</option><option value="qi">七杰优先</option><option value="gd">仅 GD</option></select></label>
+      <label>搜歌线路<select id="nc-search-provider"><option value="auto">自动优选</option><option value="qj">仅 QJQQ</option><option value="gd">仅 GD</option></select></label>
+      <label>网易云播放<select id="jhm-route"><option value="auto">自动优选</option><option value="inj">Injahow 优先</option><option value="qi">七杰优先</option><option value="gd">仅 GD</option></select></label>
       <div id="jhm-report" style="font-size:12px;display:block;overflow-wrap:anywhere"></div>
       <div class="nc-tones" role="group" aria-label="配色">
         <button data-tone-id="paper" style="--swatch:#fffefd">珍珠白</button>
@@ -1138,6 +1139,7 @@
     return e?.name==='AbortError'?'请求超时，请稍后重试':e instanceof TypeError?'GD 连接失败，稍后重试':e?.message||'请求失败';
   }
   async function gdApi(q){
+    if(q.types==='search'&&provider.value==='qj')return [];
     if(Date.now()<until)throw Error('服务限频');
     const k=JSON.stringify(q);
     if(pending.has(k))return pending.get(k);
@@ -1161,15 +1163,28 @@
   let generation=0;
   try{route.value=W.localStorage.getItem('jhm-route-v1')||'auto'}catch{}
   if(!route.value)route.value='auto';
+  const provider=$('nc-search-provider'),srcSelect=$('jhm-sel');
+  try{provider.value=W.localStorage.getItem('nc-search-v1')||(route.value==='gd'?'gd':'auto')}catch{}
+  if(!provider.value)provider.value='auto';
+  function syncProvider(){
+    const locked=provider.value==='qj';
+    srcSelect.disabled=locked;srcSelect.value=locked?'netease':curSrc;
+    note('搜索',locked?'QJQQ · 仅网易云，最多 100 首':provider.value==='gd'?'仅 GD':'网易云优先 QJQQ，其他音源和翻页用 GD');
+  }
+  provider.onchange=()=>{
+    generation++;seq++;browse=null;cache.clear();cool.delete('qj搜索');
+    try{W.localStorage.setItem('nc-search-v1',provider.value)}catch{}
+    syncProvider();mode='queue';render();
+  };
   function note(kind,msg){
     log[kind]=msg;
     report.textContent=Object.entries(log).map(([k,v])=>k+' · '+v).join(' ｜ ');
   }
-  note('搜索',route.value==='gd'?'GD':'QJQQ → GD');
+  syncProvider();
   route.onchange=()=>{
     generation++;seq++;browse=null;if(mode==='search'){mode='queue';render()}cache.clear();lrcCache.clear();cool.clear();
     try{W.localStorage.setItem('jhm-route-v1',route.value)}catch{}
-    note('搜索',route.value==='gd'?'GD':'QJQQ → GD');
+    syncProvider();
     note('播放','下次点歌生效');
   };
   async function requestPublic(url){
@@ -1181,12 +1196,14 @@
     }finally{clearTimeout(timeout)}
   }
   async function api(q){
-    if(q.types==='url'||q.source!=='netease'||route.value==='gd')return gdApi(q);
+    const onlyQ=q.types==='search'&&provider.value==='qj';
+    if(onlyQ&&q.source!=='netease')return [];
+    if(q.types==='search'?(q.source!=='netease'||provider.value==='gd'):(q.types==='url'||q.source!=='netease'||route.value==='gd'))return gdApi(q);
     const k=generation+JSON.stringify(q);
     if(jobs.has(k))return jobs.get(k);
     const job=(async()=>{
       const kind=q.types==='search'?'搜索':q.types==='lyric'?'歌词':'播放';
-      const ids=q.types==='search'?['qj','gd']:[...(route.value==='qi'?['qi','inj']:['inj','qi']),'gd'];
+      const ids=q.types==='search'?(onlyQ?['qj']:['qj','gd']):[...(route.value==='qi'?['qi','inj']:['inj','qi']),'gd'];
       let empty=false,last;
       for(const id of ids){
         if(cleaned)throw Error('已关闭');
@@ -1278,7 +1295,7 @@
     }
     return [];
   }
-  const search = (kw, n = 20) => curSrc === 'auto' ? searchAll(kw, n) : searchOne(curSrc, kw, n);
+  const search = (kw, n = 20) => provider.value==='qj'?searchOne('netease',kw,n):curSrc === 'auto' ? searchAll(kw, n) : searchOne(curSrc, kw, n);
 
   /* 原词搜不到时，去掉括注、破折号再试一次 */
   const simplify = kw => kw
@@ -1434,8 +1451,8 @@
     if(!browse||mode!=='search'||!results.length)return;
     const b=D.createElement('button');
     b.id='jhm-more';b.type='button';
-    b.textContent=browse.done?'本线路暂无更多结果':browse.error||('继续搜索 · GD 第 '+browse.page+' 页');
-    b.disabled=browse.done;
+    b.textContent=provider.value==='qj'?'QJQQ · 已显示本次返回的全部结果':browse.done?'本线路暂无更多结果':browse.error||('继续搜索 · GD 第 '+browse.page+' 页');
+    b.disabled=browse.done||provider.value==='qj';
     b.onclick=moreSongs;
     $('jhm-box').appendChild(b);
   }
@@ -1457,6 +1474,7 @@
         state.pages.add(signature);state.page++;
         for(const song of list)if(!known.has(key(song))){results.push(song);known.add(key(song));added++}
       }
+      note('搜索','GD · '+LABEL(state.src));
       const top=box.scrollTop;
       state.error=added?'':'本批已收录 · 继续搜索';
       render();box.scrollTop=top;
@@ -1785,12 +1803,13 @@
       const unique=new Map();
       for(const t of rows)if(!unique.has(key(t)))unique.set(key(t),t);
       results=[...unique.values()];
+      note('搜索',rows.via==='qj'||provider.value==='qj'?'QJQQ · 网易云':'GD · '+LABEL(rows.sourceId||curSrc));
       const first=rows.via==='qj'?1:2;
       browse={kw,selected:curSrc,src:rows.sourceId,term:rows.term,page:first,pages:new Set(first===1?[]:[JSON.stringify(rows.map(key))]),done:false,top:0};
       mode='search';render();$('jhm-box').scrollTop=0;
     }catch(e){
       if(cleaned||id!==seq)return;
-      $('jhm-box').innerHTML='<div class="jhm-tip">'+esc(explain(e))+'</div>';
+      $('jhm-box').innerHTML='<div class="jhm-tip">'+esc(provider.value==='qj'?'QJQQ 连接失败或暂不可用，请稍后重试':explain(e))+'</div>';
     }
   }
   $('jhm-go').onclick = doSearch;
