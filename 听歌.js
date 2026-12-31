@@ -245,6 +245,69 @@
 #jhm-panel #jhm-kw:focus{outline:none}
 @media(max-width:365px){#jhm-panel .jhm-sec{padding-inline:7px}#jhm-panel #jhm-sel{max-width:74px}#jhm-panel .jhm-hd{margin-right:130px}}
 `;
+  const engineCut = Array.from({length:36},(_,i)=>
+    `<ellipse cx="30" cy="30" rx="10.2" ry="26" transform="rotate(${i*5} 30 30)"/>`).join('');
+  const crest=`<svg class="nc-crest" viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".46">
+    <circle cx="30" cy="30" r="29"/><circle cx="30" cy="30" r="27.5" stroke-dasharray=".65 1.4"/>
+    ${engineCut}<circle cx="30" cy="30" r="11" fill="var(--paper)"/>
+    <path d="M30 20Q31 29 38 30Q31 31 30 40Q29 31 22 30Q29 29 30 20" fill="currentColor"/></svg>`;
+  css.textContent+=`
+  :is(#jhm-panel,#jhm-lrc,#jhm-ball)[data-tone=paper]{--paper:#fffefd;--wash:#f4edf0;--ink:#473b42;--dim:#75636b;--line:#e4d9db;--accent:#925569;--on:#ffffff;--metal:#a0727d;--glow:#f9f1f1;--gem:#f3dfe4;color-scheme:light}
+  :is(#jhm-panel,#jhm-lrc,#jhm-ball)[data-tone=jade]{--paper:#f0f7ff;--wash:#dcebf9;--ink:#2d455f;--dim:#526985;--line:#c6d9ed;--accent:#395e8b;--on:#ffffff;--metal:#5e80aa;--glow:#d7e9fc;--gem:#c3dcf6;color-scheme:light}
+  :is(#jhm-panel,#jhm-lrc,#jhm-ball)[data-tone=night]{--paper:#fff9e2;--wash:#fbeec4;--ink:#523e2a;--dim:#756044;--line:#e9d9aa;--accent:#865820;--on:#ffffff;--metal:#a67934;--glow:#ffefb7;--gem:#f8df93;color-scheme:light}
+  #jhm-panel{width:362px;border-radius:15px;border:1px solid color-mix(in srgb,var(--metal) 54%,var(--paper));background:radial-gradient(ellipse at 0 0,var(--glow),transparent 45%),var(--paper);box-shadow:0 16px 55px #10131938,0 3px 8px #10131914;scrollbar-width:none;font-family:"Songti SC",SimSun,serif}
+  #jhm-panel .jhm-hd{padding:20px 0 18px 19px;margin-right:117px;gap:11px;letter-spacing:0;white-space:nowrap}
+  #jhm-panel .jhm-hd:before{display:none}
+  #jhm-panel svg.nc-crest{width:47px;height:47px;color:var(--metal);flex:none}
+  #jhm-panel .nc-title{font:italic 30px/.99 "Baskerville","Times New Roman",serif;letter-spacing:-1.15px}
+  #jhm-panel .nc-title small{display:block;margin:7px 0 0 2px;font:10px/1.2 Georgia,serif;letter-spacing:3px;color:var(--metal)}
+  #jhm-panel .tools{top:26px;right:13px;gap:1px}
+  #jhm-panel .tools button{color:var(--dim);padding:6px;min-width:30px}
+  #jhm-panel .tools svg{width:17px;height:17px;stroke-width:1.45}
+  #jhm-panel #jhm-snooze{top:64px}
+  #jhm-panel .jhm-sr{margin:0 21px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 5px;gap:6px}
+  #jhm-panel .jhm-sr svg{width:16px;color:var(--dim);stroke-width:1.5}
+  #jhm-panel #jhm-kw{padding:4px 2px;font-size:16px}
+  #jhm-panel #jhm-kw::placeholder{font-size:13px;color:var(--dim)}
+  #jhm-panel #jhm-go{border:1px solid var(--line)!important;background:transparent;color:var(--accent);padding:5px 13px;border-radius:18px;font-size:13px}
+  #jhm-panel #jhm-go:hover{background:var(--wash)}
+  #jhm-panel .jhm-sec{padding:10px 20px 7px;gap:12px}
+  #jhm-panel .jhm-sec button{padding:6px 1px;border-radius:0;letter-spacing:1px}
+  #jhm-panel .jhm-sec button.active{box-shadow:inset 0 -1px var(--metal)!important}
+  #jhm-panel #jhm-sel{font-size:12px;color:var(--dim)}
+  #jhm-panel .jhm-list{padding:0 12px;height:232px}
+  #jhm-panel .jhm-row{height:58px;padding:8px 67px 7px 30px;border-radius:6px}
+  #jhm-panel .jhm-row .a{font-size:12px;margin-top:2px}
+  #jhm-panel .jhm-row:before{font:italic 13px Georgia;top:20px;left:10px;color:var(--dim)}
+  #jhm-panel .jhm-row.cur:before{content:"";width:13px;height:14px;top:22px;background:linear-gradient(var(--metal) 0 0) 0 50%/2px 6px,linear-gradient(var(--metal) 0 0) 5px 50%/2px 14px,linear-gradient(var(--metal) 0 0) 10px 50%/2px 9px;background-repeat:no-repeat}
+  #jhm-panel .jhm-row.cur{background:linear-gradient(95deg,var(--wash),color-mix(in srgb,var(--wash) 40%,transparent))}
+  #jhm-panel .jhm-row svg{stroke-width:1.45}
+  #jhm-panel .jhm-row .x{opacity:.65}
+  #jhm-panel .jhm-ft{margin:9px 20px 0;padding:15px 0 13px;background:transparent;border-color:var(--line);position:relative}
+  #jhm-panel .jhm-ft:before{content:"✧";font:15px/15px Georgia;color:var(--metal);background:var(--paper);position:absolute;left:50%;top:-8px;transform:translateX(-50%);padding:0 10px}
+  #jhm-panel .jhm-now{letter-spacing:1px;font-size:15px}
+  #jhm-panel .jhm-bar{height:2px;background:var(--line)}
+  #jhm-panel .jhm-bar i{position:relative}
+  #jhm-panel .jhm-bar i:after{content:"";position:absolute;right:-3px;top:-2px;background:var(--accent);width:6px;height:6px;border-radius:50%}
+  #jhm-panel .jhm-time{font:11px Georgia;letter-spacing:1px}
+  #jhm-panel .jhm-ctl{margin:2px 7px 7px}
+  #jhm-panel .jhm-ctl svg{stroke-width:1.45}
+  #jhm-panel #jhm-pp{background:linear-gradient(140deg,var(--glow),var(--gem));color:var(--ink);outline:1px solid color-mix(in srgb,var(--metal) 60%,transparent);outline-offset:3px;width:43px;height:43px}
+  #jhm-panel #jhm-credit{font:11px/1.4 Georgia,SimSun,serif;letter-spacing:1px}
+  #jhm-ball{background:radial-gradient(ellipse at 24% 6%,#ffffff22,transparent 62%),var(--gem);border:1px solid var(--metal);color:var(--ink);outline:1px dotted var(--metal);outline-offset:-5px;box-shadow:0 3px 14px #0002}
+  #jhm-panel #jhm-prefs{padding-inline:21px}
+  @media(max-height:690px){#jhm-panel .jhm-list{height:174px}}
+  @media(max-height:590px){#jhm-panel .jhm-list{height:116px}#jhm-panel .jhm-hd{padding-block:12px}#jhm-panel .tools{top:18px}}
+  @media(max-width:365px){#jhm-panel .nc-title{font-size:24px}#jhm-panel svg.nc-crest{width:34px}#jhm-panel .jhm-hd{padding-left:12px;gap:6px}#jhm-panel .tools{right:6px;top:21px}#jhm-panel .jhm-sec{gap:6px;padding-inline:14px}}
+  `;
+  css.textContent+=`
+  #jhm-panel #jhm-go:hover,#jhm-panel #jhm-prefs button[aria-pressed=true]{background:var(--gem);color:var(--ink)}
+  #jhm-panel .jhm-row.cur .n{color:var(--ink)}
+  #jhm-panel .jhm-row .star.liked{color:var(--accent)}
+  #jhm-panel .jhm-bar{background:var(--line)}
+  #jhm-panel .jhm-bar i{background:var(--metal)}
+  #jhm-panel #jhm-prefs button[data-tone-id]{padding-inline:7px;font-size:13px}
+  `;
   D.head.appendChild(css);
 
   /* ---------- 结构 ---------- */
@@ -258,25 +321,25 @@
   const p = D.createElement('div');
   p.id = 'jhm-panel';
   p.innerHTML = `
-    <div class="jhm-hd">聽曲</div>
+    <div class="jhm-hd">${crest}<div class="nc-title">Nocturne<small>夜 曲 · 聽 音</small></div></div>
     <button id="jhm-undo" hidden>已移出曲单　撤销</button>
     <div id="jhm-snooze" hidden><button data-min="15">15 分钟后暂停</button><button data-min="30">30 分钟后暂停</button><button data-min="60">60 分钟后暂停</button><button data-min="0">取消定时</button></div>
     <div class="tools"><button id="jhm-sleep" aria-label="睡眠定时" title="睡眠定时"></button><button id="jhm-settings" aria-expanded="false">设置</button><button id="jhm-close" aria-label="收起播放器">×</button></div>
     <section hidden id="jhm-prefs">
       <label>网易云线路<select id="jhm-route"><option value="auto">自动优选</option><option value="inj">Injahow 优先</option><option value="qi">七杰优先</option><option value="gd">仅 GD</option></select></label>
       <div id="jhm-report" style="font-size:12px;display:block;overflow-wrap:anywhere"></div>
-      <div>配色 <button data-tone-id="paper">宣纸</button><button data-tone-id="jade">青瓷</button><button data-tone-id="night">夜墨</button></div>
+      <div>配色 <button data-tone-id="paper">珍珠白</button><button data-tone-id="jade">雾蓝</button><button data-tone-id="night">奶油黄</button></div>
       <label>悬浮球题字<input id="jhm-sign" maxlength="2" placeholder="曲"></label>
       <label>歌词字号<input id="jhm-size" type="range" min="11" max="19"><output id="jhm-px"></output></label>
       <div id="jhm-save" role="status"></div><div><button type="button" id="jhm-out">导出歌单</button> <button type="button" id="jhm-in">合并导入</button><input type="file" accept=".json" hidden id="jhm-file"></div>
     </section>
-    <div class="jhm-sr">
+    <div class="jhm-sr"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input id="jhm-kw" placeholder="搜曲目、歌手、专辑" autocomplete="off">
-      <button id="jhm-go">寻曲</button>
+      <button id="jhm-go">搜索</button>
     </div>
     <div class="jhm-sec">
       <button id="jhm-back" title="回到曲单"><span id="jhm-lbl">曲单</span></button><button id="jhm-liked">收藏</button>
-      <span class="jhm-pick">源
+      <span class="jhm-pick">
         <select id="jhm-sel" title="换个音源再找">
           ${SOURCES.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}
         </select>
@@ -307,7 +370,7 @@
   const size=$('jhm-size'),sign=$('jhm-sign'),prefs=$('jhm-prefs'),settings=$('jhm-settings');
   size.value=Number(pref.size)||13;sign.value=String(pref.sign||'曲').slice(0,2);
   function stylePlayer(tone,save=true){
-    if(!['paper','jade','night'].includes(tone))tone='paper';
+    if(!['paper','jade','night'].includes(tone))tone='jade';
     pref={tone,sign:Array.from(sign.value.trim())[0]||'曲',size:Number(size.value)};
     for(const el of [p,ball,L])el.dataset.tone=tone;
     ball.textContent=pref.sign;
