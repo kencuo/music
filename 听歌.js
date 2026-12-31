@@ -412,12 +412,12 @@
   <path fill="white" d="M238 86V35L214 85ZM242 85V47L260 85Z"/><path fill="#1c3971" d="M211 88H265L258 94H220Z"/>
   <path stroke="#3268ac" fill="none" d="M185 19q4-2 8 3q2-6 9-6M172 29q4-2 6 2q2-4 6-4"/></svg>
   <svg class="nc-snow" viewBox="0 0 110 110" aria-hidden="true">
-  <g fill="none" stroke="#497c81"><circle cx="55" cy="55" r="51" stroke-dasharray="1 4"/><circle cx="55" cy="55" r="44" stroke="#9bbebe"/>
+  <g fill="none" stroke="#647b94"><circle cx="55" cy="55" r="51" stroke-dasharray="1 4"/><circle cx="55" cy="55" r="44" stroke="#afbdcd"/>
   ${Array.from({length:6},(_,i)=>`<g transform="rotate(${60*i} 55 55)"><path d="M55 55V13M45 22l10 9 10-9M47 31l8 8 8-8M55 48l-7-7 7-6 7 6z"/><path fill="#fff" d="M55 9l3 7-3 6-3-6z"/><circle cx="72" cy="26" r="2" fill="#fff"/></g>`).join('')}</g></svg>`;
   css.textContent+=`
     :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=swan]{--paper:#fff;--wash:#f4f5f6;--ink:#23252a;--dim:#646971;--line:#dfe1e5;--accent:#41464e;--metal:#767e88;--gem:#e4e7ea;--glow:#fff;--on:white}
     :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=blue]{--paper:#fff;--wash:#edf4ff;--ink:#112e60;--dim:#455e81;--line:#d2e1f5;--accent:#2056a4;--metal:#3966ab;--gem:#bcdafe;--glow:#fff;--on:white}
-    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=snow]{--paper:#f9fdfd;--wash:#e4f3f3;--ink:#1d414a;--dim:#486a73;--line:#cbe1e1;--accent:#285964;--metal:#457580;--gem:#c2e7e9;--glow:#f3f6ff;--on:white}
+    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=snow]{--paper:#ffffff;--wash:#eaf3fd;--ink:#283848;--dim:#536375;--line:#dbe2eb;--accent:#326598;--metal:#59799b;--gem:#c4defa;--glow:#f5f8fc;--on:white}
     #jhm-panel[data-tone=swan] .nc-print{width:36%}
     #jhm-panel[data-tone=swan] svg.nc-swan,#jhm-panel[data-tone=snow] svg.nc-snow{display:block;width:100%;height:auto}
     #jhm-panel[data-tone=swan] .nc-art{border-block:1px solid var(--line);border-radius:0}
@@ -427,7 +427,7 @@
     #jhm-panel[data-tone=blue] .nc-details{max-width:57%;gap:3px}
     #jhm-panel[data-tone=blue] .nc-details strong{-webkit-line-clamp:1}
     #jhm-panel[data-tone=blue] .nc-details span{color:var(--ink);width:fit-content;max-width:100%;padding:0 4px;background:#ffffffaa;border-radius:3px}
-    #jhm-panel[data-tone=snow] .nc-art{background:radial-gradient(ellipse at 80% 0,#fff,transparent 55%),linear-gradient(135deg,#d3f2ea,#e1eaff 52%,#fbfaff);flex-direction:row-reverse;padding:7px 15px}
+    #jhm-panel[data-tone=snow] .nc-art{background:radial-gradient(ellipse at 80% 0,#fff,transparent 55%),linear-gradient(135deg,#e1efff,#eaf3ff 52%,#e5e9ef);flex-direction:row-reverse;padding:7px 15px}
     #jhm-panel[data-tone=snow] .nc-print{width:32%}
     #jhm-panel .jhm-sec{gap:8px;padding-inline:15px}
     #jhm-panel #jhm-sel{max-width:75px}
@@ -442,6 +442,68 @@
     #jhm-panel #nc-bond .nc-info{color:var(--dim);font-size:12px;overflow-wrap:anywhere}
     @media(max-height:720px){#jhm-panel.nc-gallery #nc-bond{height:116px}}
     @media(max-width:355px){#jhm-panel .jhm-sec{gap:4px;padding-inline:10px}#jhm-panel #jhm-sel{max-width:60px}#jhm-panel .jhm-sec button{letter-spacing:0}}
+  `;
+  css.textContent+=`
+  #jhm-panel.nc-whisper .jhm-sr,#jhm-panel.nc-whisper .nc-art,#jhm-panel.nc-whisper .jhm-sec{display:none!important}
+  #jhm-panel.nc-whisper #nc-bond{height:clamp(265px,50dvh,390px);display:flex;flex-direction:column;gap:6px;margin:0 16px;padding:2px 0 5px;overflow:auto}
+  #jhm-panel.nc-whisper #nc-bond>*{flex:none}
+  #jhm-panel #nc-bond .nc-wh-head{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+  #jhm-panel .nc-wh-head strong{flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #jhm-panel.nc-whisper #nc-bond .nc-talk{flex:1;min-height:76px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:3px}
+  #jhm-panel #nc-bond .nc-line{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--wash);border-radius:3px 14px 14px;padding:9px 12px;line-height:1.65;max-width:92%;width:fit-content;font-size:14px;margin:5px 0 8px}
+  #jhm-panel #nc-bond .nc-mine{margin-left:auto;border-radius:14px 3px 14px 14px;background:var(--accent);color:var(--on)}
+  #jhm-panel #nc-bond .nc-compose{display:flex;gap:6px;align-items:center}
+  #jhm-panel #nc-bond .nc-compose textarea{display:block;flex:1;width:0;min-width:0;height:43px;min-height:43px;resize:none;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-family:inherit;line-height:1.3;font-size:16px;background:var(--paper);padding:8px;box-shadow:none}
+  #jhm-panel #nc-bond .nc-compose button{background:var(--accent);color:var(--on);padding-inline:12px}
+  #jhm-panel #nc-bond .nc-consent{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px;cursor:pointer}
+  #jhm-panel #nc-bond .nc-consent input{appearance:auto;width:15px;height:15px;padding:0;accent-color:var(--accent)}
+  #jhm-panel #nc-bond button:disabled{opacity:.55;cursor:default}
+  #jhm-panel #nc-bond .nc-entry{background:var(--accent);color:var(--on);width:100%;margin:4px 0}
+  #jhm-panel.nc-whisper #nc-bond .nc-actions{margin:0}
+  `;
+  const miniatures=`
+  <svg class="nc-pearl" viewBox="0 0 120 100" aria-hidden="true">
+    <defs><radialGradient id="nc-pearl-shine" cx=".32" cy=".27" r=".78"><stop stop-color="white"/><stop offset=".4" stop-color="#fff9fc"/><stop offset=".72" stop-color="#ddd3e1"/><stop offset=".9" stop-color="#c8a4b3"/><stop offset="1" stop-color="#f7e4da"/></radialGradient></defs>
+    <ellipse cx="60" cy="86" rx="44" ry="4" fill="#eee3e4"/>
+    <g stroke="#aa7984" stroke-width=".9" fill="#fff2ee">
+    ${Array.from({length:9},(_,i)=>`<path transform="rotate(${(i-4)*15} 60 66)" d="M60 67Q44 30 53 17Q60 10 67 17Q76 30 60 67Z"/>`).join('')}
+    <path fill="#e8c7c8" d="M11 62Q58 44 109 62Q66 103 11 62Z"/>
+    <circle cx="60" cy="55" r="16" fill="url(#nc-pearl-shine)"/>
+    <path d="M10 62Q59 79 110 62Q108 71 97 73Q90 81 81 80Q73 86 65 84Q59 89 52 84Q41 85 36 80Q22 79 21 73Q13 71 10 62Z"/>
+    <path d="M20 72l7-4m10 12 6-9m9 13 2-12m12 12-2-12m17 8-6-9m22 2-8-5"/></g>
+    <path fill="#ba888d" d="M94 6Q94 17 103 18Q94 18 94 29Q93 18 85 18Q94 17 94 6M18 17l2 6 5 2-5 1-2 6-2-6-5-1 5-2Z"/></svg>
+  <svg class="nc-air" viewBox="0 0 120 100" aria-hidden="true">
+    <g fill="white" stroke="#b0c8df"><path d="M3 35q0-7 9-7q5-17 17-5q8-3 12 9q-17 6-38 3ZM73 77q2-9 12-9q7-16 21-4q11 0 12 12Z"/></g>
+    <g fill="none" stroke="#50759d" stroke-width="1"><path d="M50 66l5 16h11l5-16M55 67l3 15m7-15-2 15"/>
+    <path fill="#a8cbea" d="M49 69C26 50 19 13 60 8C100 12 96 47 71 69Z"/>
+    <path fill="#fffef4" d="M52 69Q22 20 60 8Q98 20 68 69Z"/><path fill="#709ac8" d="M57 69Q42 18 60 8Q78 18 63 69Z"/>
+    <path d="M31 40q6 14 15 4q14 15 28 0q9 10 15-4M47 65h26"/><path fill="#dcb58d" d="M53 81h14l-2 10H55Z"/>
+    <path d="M94 25q6-2 9 3q3-5 9-4M12 54q5-2 8 2q2-4 7-3"/></g></svg>
+  <svg class="nc-tea" viewBox="0 0 120 100" aria-hidden="true">
+    <g stroke="#ad8040" stroke-width="1.1" fill="#fffef7"><ellipse cx="58" cy="81" rx="52" ry="8"/>
+    <path d="M84 48C119 25 120 68 84 69L85 63C112 62 110 38 85 54Z"/>
+    <path d="M17 41Q18 76 43 79L44 83H72L73 78Q93 70 95 41Z"/><ellipse cx="56" cy="41" rx="39" ry="9"/>
+    <ellipse cx="56" cy="43" rx="33" ry="6" fill="#df9c42"/><path fill="none" d="M19 51Q57 66 93 51M40 77Q58 81 76 77M46 33C56 21 37 21 47 9M60 31Q65 25 60 20"/>
+    <circle cx="81" cy="30" r="15" fill="#ffe380"/><circle cx="81" cy="30" r="12" stroke="#fff" fill="none"/>
+    <path stroke="#fff" d="M81 18v24M69 30h24M72 21l18 18m0-18L72 39"/>
+    <path fill="#8aaa6d" stroke="#6b874f" d="M28 42Q6 38 9 21Q26 23 28 42Q28 24 39 23Q41 36 28 42Z"/>
+    <path fill="#d1a151" d="M56 59l2 5 5 1-5 2-2 5-2-5-5-2 5-1Z"/></g></svg>
+  <svg class="nc-irisart" viewBox="0 0 120 100" aria-hidden="true">
+    <path fill="#fffdf6" stroke="#b6a2d2" d="M62 6A39 39 0 1 0 106 52A34 34 0 0 1 62 6Z"/>
+    <g fill="#8a70ac"><path d="M89 4l2 8 7 2-7 2-2 8-2-8-7-2 7-2ZM17 28l2 6 5 2-5 1-2 6-2-6-5-1 5-2Z"/><circle cx="99" cy="34" r="2"/><circle cx="48" cy="10" r="1.6"/></g>
+    <path fill="#80a195" d="M53 96Q41 68 25 63Q34 83 53 96Q50 72 62 49Q55 76 56 88Q67 66 90 61Q66 89 53 96Z"/>
+    <g stroke="#71538e" stroke-width=".9"><path fill="#d2b9ef" d="M60 51Q25 24 50 29Q49 12 59 18Q67 9 70 26Q89 20 60 51Z"/>
+    <path fill="#9f87ce" d="M60 47Q37 30 31 46Q28 58 46 54Q53 55 60 47Q73 63 86 48Q89 31 60 47Z"/>
+    <path fill="#b89adb" d="M60 45Q40 60 55 65Q61 71 68 62Q73 55 60 45Z"/>
+    <path stroke="#ffe5a0" stroke-width="2" d="M60 46l-2 10m3-10 9-1m-10 1-9-1"/></g></svg>`;
+  css.textContent+=`
+    #jhm-panel:is([data-tone=paper],[data-tone=jade],[data-tone=night],[data-tone=iris]) .nc-print{width:36%}
+    #jhm-panel[data-tone=paper] svg.nc-pearl,#jhm-panel[data-tone=jade] svg.nc-air,#jhm-panel[data-tone=night] svg.nc-tea,#jhm-panel[data-tone=iris] svg.nc-irisart{display:block;width:100%;height:auto}
+    #jhm-panel:is([data-tone=paper],[data-tone=jade],[data-tone=night],[data-tone=iris]) .nc-art{border-block:1px solid var(--line);border-radius:0}
+    #jhm-panel.nc-gallery .nc-art .nc-details strong{font-size:16px}
+    #jhm-panel[data-tone=iris].nc-gallery .jhm-hd svg.nc-moon{display:none}
+    #jhm-panel.nc-whisper #nc-bond{height:clamp(295px,55dvh,435px)}
+    #jhm-panel #nc-bond .nc-info{line-height:1.5}
   `;
   D.head.appendChild(css);
 
@@ -473,13 +535,13 @@
         <button data-tone-id="field" style="--swatch:#cadbb4">白雏菊</button>
         <button data-tone-id="swan" style="--swatch:#fff">白天鹅</button>
         <button data-tone-id="blue" style="--swatch:#89b8f0">蔚蓝帆影</button>
-        <button data-tone-id="snow" style="--swatch:#cbebea">初雪</button>
+        <button data-tone-id="snow" style="--swatch:#c4defa">初雪</button>
       </div>
       <label>悬浮球题字<input id="jhm-sign" maxlength="2" placeholder="曲"></label>
       <label>歌词字号<input id="jhm-size" type="range" min="11" max="19"><output id="jhm-px"></output></label>
       <div id="jhm-save" role="status"></div><div><button type="button" id="jhm-out">导出歌单</button> <button type="button" id="jhm-in">合并导入</button><input type="file" accept=".json" hidden id="jhm-file"></div>
     </section>
-    ${gallery.replace('<div class="nc-print">','<div class="nc-print">'+duetArt)}
+    ${gallery.replace('<div class="nc-print">','<div class="nc-print">'+duetArt+miniatures)}
     <div class="jhm-sr"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input id="jhm-kw" placeholder="搜曲目、歌手、专辑" autocomplete="off">
       <button id="jhm-go">搜索</button>
@@ -516,7 +578,7 @@
   try{pref=JSON.parse(W.localStorage.getItem(prefKey))||{}}catch{}
   const size=$('jhm-size'),sign=$('jhm-sign'),prefs=$('jhm-prefs'),settings=$('jhm-settings');
   size.value=Number(pref.size)||13;sign.value=String(pref.sign||'曲').slice(0,2);
-  const labels={vinyl:'SIDE A',trip:'CÔTE  ·  PASS',field:'HERBARIUM',swan:'SWAN LAKE',blue:'RIVIERA',snow:'FIRST SNOW'};
+  const labels={paper:'LA PERLE',jade:'CIEL BLEU',night:'TEA TIME',iris:'LUNA',vinyl:'SIDE A',trip:'CÔTE  ·  PASS',field:'HERBARIUM',swan:'SWAN LAKE',blue:'RIVIERA',snow:'FIRST SNOW'};
   const card=p.querySelector('.nc-details');
   function paintCard(){
     const song=queue[cur];
@@ -545,6 +607,7 @@
   size.oninput=()=>stylePlayer(pref.tone);
   function showPrefs(open){
     if(!open&&!bond.hidden)showBond();
+    if(open&&activeTalk)showBond();
     p.classList.toggle('editing',open);prefs.hidden=!open;
     settings.textContent=open?'返回':'设置';settings.setAttribute('aria-expanded',String(open));
     positionPanel();
@@ -1363,7 +1426,7 @@
   }
   const bond=$('nc-bond'),tab=$('nc-tab');
   function closeBond(){
-    p.classList.remove('nc-bond-open');tab.classList.remove('active');bond.hidden=true;bond.replaceChildren();
+    leaveTalk();p.classList.remove('nc-bond-open');tab.classList.remove('active');bond.hidden=true;bond.replaceChildren();
   }
   function room(){
     const st=typeof SillyTavern!=='undefined'?SillyTavern:W.SillyTavern?.getContext?.();
@@ -1374,9 +1437,99 @@
     if(!id)return null;
     const chatId=st.getCurrentChatId?.()||'';
     const base=['nc-1',st.user?.handle||st.userHandle||'',id];
-    return {name:group?'当前群聊':actor.name||st.name2,theme:JSON.stringify(base),chat:chatId?JSON.stringify([...base,chatId]):null,messages:st.chat||[]};
+    return {group,name:group?'当前群聊':actor.name||st.name2,theme:JSON.stringify(base),chat:chatId?JSON.stringify([...base,chatId]):null,messages:st.chat||[]};
+  }
+  // 共听对话仅保存在本次运行的内存中，各聊天和曲目独立。
+  const conversations=new Map();
+  let activeTalk=null,inFlight=null,roomVersion=0;
+  function leaveTalk(){
+    if(activeTalk&&conversations.has(activeTalk))conversations.get(activeTalk).paint=null;
+    activeTalk=null;p.classList.remove('nc-whisper');
+  }
+  function talkKey(ctx,t){return JSON.stringify([ctx.chat,ident(t)])}
+  function openTalk(ctx,t){
+    if(!ctx.chat||ctx.group||!t)return showBond('请在单人对话中先选择一首歌');
+    const k=talkKey(ctx,t);
+    if(!conversations.has(k))conversations.set(k,{turns:[],draft:'',context:false});
+    const state=conversations.get(k);
+    activeTalk=k;p.classList.add('nc-whisper');
+    bond.innerHTML=`<div class="nc-wh-head"><button id="nc-return">‹ 共听</button><strong></strong><button id="nc-empty">清空</button></div>
+      <div class="nc-info" id="nc-song"></div>
+      <div class="nc-talk" role="log" aria-live="polite"></div>
+      <div class="nc-actions"><button id="nc-feel">听后感</button><button id="nc-memory">想起我们</button></div>
+      <label class="nc-consent"><input type="checkbox" id="nc-history">带上最近 6 条可见对话</label>
+      <div class="nc-compose"><textarea rows="1" maxlength="1200" placeholder="想对你说…" aria-label="共听回复"></textarea><button id="nc-send">发送</button></div>
+      <div class="nc-info">调用酒馆模型，可能计费 · 私语仅本次保留</div>`;
+    const log=bond.querySelector('.nc-talk'),box=bond.querySelector('textarea'),history=$('nc-history');
+    const feel=$('nc-feel'),memory=$('nc-memory'),send=$('nc-send'),empty=$('nc-empty');
+    bond.querySelector('strong').textContent=ctx.name+' · 耳边私语';
+    $('nc-song').textContent='♫ '+t.name+' · '+artist(t);
+    box.value=state.draft;history.checked=state.context;
+    box.oninput=()=>state.draft=box.value;
+    history.onchange=()=>state.context=history.checked;
+    $('nc-return').onclick=()=>{showBond();positionPanel()};
+    function paint(){
+      if(!log.isConnected||activeTalk!==k)return;
+      log.replaceChildren();
+      function line(value,cl){
+        const el=D.createElement('div');el.className=cl;el.textContent=value;log.appendChild(el);
+      }
+      if(!state.turns.length&&!state.pending)line('想听听'+ctx.name+'的感受吗？也可以先说说这首歌让你想起了什么。','nc-info');
+      for(const item of state.turns)line(item.content,item.role==='user'?'nc-line nc-mine':'nc-line');
+      if(state.pending){line(state.pending,'nc-line nc-mine');line(ctx.name+' 正在想…','nc-info')}
+      if(state.error)line(state.error,'nc-info');
+      for(const btn of [feel,memory,send,empty])btn.disabled=!!state.pending;
+      log.scrollTop=log.scrollHeight;
+    }
+    state.paint=paint;
+    empty.onclick=()=>{
+      if(state.pending||!W.confirm('清空这首歌在本次对话中的共听私语？'))return;
+      state.turns=[];state.draft=box.value='';state.error='';state.context=history.checked=false;paint();
+    };
+    async function ask(text,typed=false){
+      if(!text.trim()||state.pending||cleaned)return;
+      if(inFlight){state.error='上一条共听回复还在生成，请稍等。';paint();return}
+      const live=room();
+      if(!live||live.chat!==ctx.chat||!queue[cur]||talkKey(live,queue[cur])!==k)return showBond();
+      if(typeof generateRaw!=='function'){state.error='当前酒馆助手没有提供生成接口，请检查版本和模型连接。';paint();return}
+      const version=roomVersion,request={};
+      inFlight=request;state.pending=text;state.error='';
+      if(typed)state.draft=box.value='';
+      paint();
+      try{
+        const prompts=[
+          {role:'system',content:'按以下角色卡扮演'+live.name+'，在音乐播放器的小窗和用户聊天。'},
+          'char_description','char_personality','scenario',
+          {role:'system',content:'正在共听《'+t.name+'》演唱者：'+artist(t)+'。你只有曲目信息，没有音频和歌词。用角色自然的口吻回应，贴近双方关系，可以写一个小动作。不要捏造听见的细节、歌词或共同经历，不替用户说话。不输出思考、标签、标题或主线剧情。中文一到三句。'}
+        ];
+        if(history.checked){
+          const recent=live.messages.filter(m=>!m.is_system&&!m.is_hidden&&typeof m.mes==='string'&&m.mes.trim()).slice(-6);
+          for(const m of recent)prompts.push({role:m.is_user?'user':'assistant',content:m.mes.slice(-1600)});
+          prompts.push({role:'system',content:'以上是主聊天背景，下面继续共听小窗的对话。'});
+        }
+        prompts.push(...state.turns.slice(-10),'user_input');
+        const result=await generateRaw({ordered_prompts:prompts,user_input:text,should_silence:true,should_stream:false,max_chat_history:0});
+        const reply=typeof result==='string'?result.replace(/<think>[\s\S]*?<\/think>/gi,'').trim():'';
+        if(cleaned)return;
+        if(version!==roomVersion||room()?.chat!==ctx.chat)throw Error('changed');
+        if(!reply)throw Error('empty');
+        state.turns.push({role:'user',content:text},{role:'assistant',content:reply});
+      }catch(e){
+        if(typed&&!state.draft){state.draft=text;if(box.isConnected)box.value=text}
+        state.error=e?.message==='changed'?'聊天已切换，未使用上一次回复。':'没有收到回复，请检查酒馆的模型连接后重试。';
+      }finally{
+        if(inFlight===request)inFlight=null;
+        state.pending='';state.paint?.();
+      }
+    }
+    feel.onclick=()=>ask('一起听这首歌的时候，你心里在想什么？');
+    memory.onclick=()=>ask('这首歌会让你想到我们之间的什么？也可以告诉我你想和我一起做的事。');
+    send.onclick=()=>ask(box.value.trim(),true);
+    box.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send.click()}};
+    paint();positionPanel();
   }
   function showBond(message=''){
+    leaveTalk();
     p.classList.add('nc-bond-open');bond.hidden=false;bond.replaceChildren();
     for(const id of ['jhm-liked','jhm-back'])$(id).classList.remove('active');
     tab.classList.add('active');
@@ -1404,6 +1557,7 @@
       merge([t]);onlyLiked=false;play(queue.findIndex(q=>ident(q)===ident(t)));
     };
     node(bond,'div','与 '+ctx.name+' 共听 · '+(song?song.name:'请先选择一首歌'));
+    node(bond,'button','耳边私语 · 听后感与对话','nc-entry',live=>openTalk(live,queue[cur]));
     const actions=node(bond,'div','','nc-actions');
     node(actions,'button',theme?'更换专曲':'设为专曲','',()=>{
       if(!snapshot)return showBond('请先从曲单选一首歌');
@@ -1639,7 +1793,7 @@
   }
 
   if (typeof eventOn === 'function' && typeof tavern_events !== 'undefined') {
-    if(tavern_events.CHAT_CHANGED)eventOn(tavern_events.CHAT_CHANGED,()=>{if(!cleaned&&!bond.hidden)showBond()});
+    if(tavern_events.CHAT_CHANGED)eventOn(tavern_events.CHAT_CHANGED,()=>{roomVersion++;if(!cleaned&&!bond.hidden)showBond()});
     eventOn(tavern_events.MESSAGE_RECEIVED, scanMessage);
     if (tavern_events.MESSAGE_SENT) {
       eventOn(tavern_events.MESSAGE_SENT, scanMessage);
@@ -1674,7 +1828,7 @@
   const owner=window.frameElement, doc=document;
   function cleanup(){
     if(cleaned)return;
-    cleaned=true; ++track; ++seq; ++lrcToken;
+    conversations.clear();cleaned=true; ++track; ++seq; ++lrcToken;
     const safe=fn=>{try{fn()}catch(e){console.warn('[听曲]',e)}};
     D.removeEventListener('visibilitychange',checkSleep);W.clearTimeout(undoId);W.clearInterval(clockId);
     statusWatch.disconnect();safe(()=>watcher?.disconnect());
