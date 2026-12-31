@@ -332,6 +332,117 @@
     #jhm-panel .nc-tones button:before{content:"";display:block;width:11px;height:11px;border:1px solid #0002;border-radius:50%;background:var(--swatch)}
     #jhm-panel .nc-tones button[aria-pressed=true]{outline:1px solid var(--metal);outline-offset:-1px}
   `;
+  css.textContent+=`
+    #jhm-panel #jhm-more{display:block;width:100%;padding:13px 5px;background:var(--wash);color:var(--accent);font-size:13px}
+    #jhm-panel #jhm-more:disabled{color:var(--dim);cursor:default}
+    #jhm-panel .jhm-row:not(:has(.star)){padding-right:5px;padding-left:36px}
+    #jhm-panel .jhm-row:nth-child(n+100):before{font-size:11px;left:5px}
+  `;
+  const botanical=[[18,34,10],[37,21,9],[56,36,12],[73,16,7],[79,49,8],[35,54,7]].map(([x,y,r],i)=>
+    `<path d="M${x} ${y} Q${x+6} 63 50 96" fill="none" stroke="#487455" stroke-width="1.3"/>
+    <path d="M${x+2} ${y+17}q-13-3-14-13q12 1 14 13m0 2q2-15 12-14q-1 9-12 14" fill="#648761"/>
+    <g transform="translate(${x} ${y}) scale(${r/10}) rotate(${i*13})">${Array.from({length:8},(_,j)=>`<ellipse rx="3" ry="6" cy="-5" transform="rotate(${j*45})" fill="${i%3===0?'#ffd3b6':'#fffdf0'}"/>`).join('')}<circle r="3.6" fill="#db973a"/></g>`).join('');
+  const gallery=`<div class="nc-art" aria-hidden="true"><div class="nc-print"><i class="nc-disc"></i>
+    <svg class="nc-vinyl" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="#efab9f"/><circle cx="65" cy="39" r="22" fill="#fff1ce"/>
+      <path fill="#c76b6a" d="M0 63Q25 46 46 56T100 43V100H0Z"/><path fill="#8f4b57" d="M0 63Q23 59 52 72T100 65V100H0Z"/>
+      <path fill="#543a4b" d="M0 83Q23 86 51 78T100 91V100H0Z"/><path stroke="#713e4d" fill="none" d="M28 27q3-3 6 1q2-4 6-3M41 34q3-2 5 1q2-3 5-2"/>
+      <text x="7" y="15" font-size="8" font-family="Georgia" letter-spacing="1" fill="#5c3040">SIDE A</text>
+    </svg>
+    <svg class="nc-trip" viewBox="0 0 140 90">
+      <rect width="140" height="90" fill="#c4e6f1"/><circle cx="95" cy="26" r="14" fill="#fff1be"/>
+      <path d="M0 48L52 42L79 48H140V90H0Z" fill="#5895ad"/><path d="M0 43L24 32L48 43L60 51H0" fill="#477e78"/>
+      <path fill="#99d8d8" d="M0 54Q52 49 140 58V90H0Z"/><path d="M0 57Q43 57 75 68T140 77V90H0" fill="#fff2cf" stroke="white" stroke-width="3"/>
+      <path d="M106 52V32L94 50H112L107 37V52M93 53H115L110 56H98" fill="#fff"/>
+      <path stroke="#375b6a" fill="none" d="M59 22q3-3 7 1q3-4 7-2M47 29q3-3 6 1q3-4 6-2"/>
+      <path d="M14 86L18 35H28L34 86" fill="ivory"/><path d="M17 46H29L30 55H16M15 66H31L32 75H14M15 34V29L23 22L31 29V34" fill="#d56c55"/>
+    </svg>
+    <svg class="nc-field" viewBox="0 0 96 82"><rect width="96" height="82" fill="#cadbb4"/>${botanical}</svg></div>
+    <div class="nc-details"><small></small><strong></strong><span></span></div></div>`;
+  css.textContent+=`
+    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=vinyl]{--paper:#fff7f3;--ink:#482d38;--dim:#805962;--line:#e9cfd0;--wash:#f7e5e4;--accent:#963f54;--metal:#a25865;--gem:#efc1bd;--glow:#ffe9dd;--on:white}
+    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=trip]{--paper:#f5fbfc;--ink:#194459;--dim:#466779;--line:#bfd8dc;--wash:#deeff1;--accent:#206079;--metal:#397285;--gem:#b4dfe3;--glow:#fef8df;--on:white}
+    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=field]{--paper:#fbfbf1;--ink:#354937;--dim:#586953;--line:#d4ddc6;--wash:#eaf0de;--accent:#506843;--metal:#637657;--gem:#cedfb9;--glow:#fff7e7;--on:white}
+    #jhm-panel .nc-art,#jhm-panel .nc-print>*{display:none}
+    #jhm-panel.nc-gallery .nc-crest,#jhm-panel.nc-gallery .nc-title small{display:none}
+    #jhm-panel.nc-gallery .jhm-hd{padding:15px 20px 11px;margin-right:128px}
+    #jhm-panel.nc-gallery .nc-title{font-size:26px}
+    #jhm-panel.nc-gallery .tools{top:11px}
+    #jhm-panel.nc-gallery .jhm-list{height:174px}
+    #jhm-panel.nc-gallery:not(.editing) .nc-art{display:flex;align-items:center;gap:17px;margin:5px 17px 10px;min-height:114px;border-radius:11px;position:relative}
+    #jhm-panel .nc-print{position:relative;flex:none}
+    #jhm-panel .nc-details{display:grid;gap:5px;min-width:0;flex:1}
+    #jhm-panel .nc-details small{font:10px Georgia;letter-spacing:1.7px;color:var(--accent)}
+    #jhm-panel .nc-details strong{font:600 17px/1.4 "Songti SC",SimSun,serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+    #jhm-panel .nc-details span{font-size:13px;color:var(--dim);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    #jhm-panel[data-tone=vinyl] .nc-art{background:linear-gradient(125deg,#f0d8d6,#f9e8df);padding:12px}
+    #jhm-panel[data-tone=vinyl] .nc-print{width:126px;height:90px}
+    #jhm-panel[data-tone=vinyl] .nc-print .nc-disc{display:block;position:absolute;right:0;top:2px;width:86px;height:86px;border-radius:100%;background:radial-gradient(circle,#fff 2%,#e8a497 3% 31%,transparent 32%),repeating-radial-gradient(circle,transparent 0 2px,#0005 2px 3px),repeating-conic-gradient(#28232a,#625962 25deg,#241f27 68deg,#241f27 110deg,#28232a 180deg);box-shadow:0 4px 7px #39161b36;animation:nc-spin 7s linear infinite paused}
+    #jhm-panel[data-tone=vinyl].nc-playing .nc-print .nc-disc{animation-play-state:running}
+    @keyframes nc-spin{to{transform:rotate(360deg)}}
+    #jhm-panel[data-tone=vinyl] svg.nc-vinyl{display:block;position:relative;width:90px;height:90px;box-shadow:1px 3px 8px #48222b44;border-radius:3px}
+    #jhm-panel[data-tone=trip] .nc-art{border:1px solid var(--line);background:#fffcf2;flex-direction:row-reverse;padding:9px 10px 9px 14px;gap:12px;border-radius:5px}
+    #jhm-panel[data-tone=trip] .nc-print{width:45%;border-left:1px dashed #a3bdc3;padding-left:10px}
+    #jhm-panel[data-tone=trip] svg.nc-trip{display:block;width:100%;height:auto}
+    #jhm-panel[data-tone=trip] .nc-print:after{display:block;content:"";margin-top:6px;height:9px;background:repeating-linear-gradient(90deg,#446170 0 1px,transparent 1px 3px,#446170 3px 5px,transparent 5px 7px,#446170 7px 8px,transparent 8px 12px)}
+    #jhm-panel[data-tone=field] .nc-art{background:linear-gradient(110deg,#e4ead5,transparent);padding:7px 13px;gap:23px}
+    #jhm-panel[data-tone=field] .nc-print{transform:rotate(-6deg);background:#fffffc;padding:5px 5px 15px;box-shadow:0 3px 8px #475b3430}
+    #jhm-panel[data-tone=field] .nc-print:before{content:"";position:absolute;top:-4px;left:27%;width:46%;height:14px;background:#ead0a6a8;transform:rotate(10deg)}
+    #jhm-panel[data-tone=field] svg.nc-field{display:block;width:92px;height:auto}
+    #jhm-panel.nc-gallery .jhm-ft{padding:9px 0 8px}
+    #jhm-panel.nc-gallery .jhm-ft:before{display:none}
+    #jhm-panel.nc-gallery .jhm-now{font-size:13px}
+    #jhm-panel.nc-gallery .jhm-now.nc-repeat{display:none}
+    @media(max-height:720px){#jhm-panel.nc-gallery .jhm-list{height:116px}}
+    @media(max-width:350px){#jhm-panel.nc-gallery:not(.editing) .nc-art{margin-inline:10px;gap:9px;padding-inline:8px}#jhm-panel[data-tone=vinyl] .nc-print{width:111px}#jhm-panel .nc-details strong{font-size:15px}}
+    @media(prefers-reduced-motion:reduce){#jhm-panel .nc-disc{animation:none!important}}
+  `;
+  const duetArt=`<svg class="nc-swan" viewBox="0 0 120 100" aria-hidden="true">
+  <g fill="none" stroke="#aab0b5" stroke-width=".8"><ellipse cx="60" cy="81" rx="54" ry="6"/><ellipse cx="54" cy="84" rx="38" ry="7" stroke-dasharray="11 5 15 8"/>
+  <path fill="#fff" stroke="#69727c" stroke-width="1.2" d="M9 49Q31 63 60 60C83 57 65 35 76 21Q86 9 97 22L107 29L92 28Q79 22 85 40C91 58 98 76 65 80Q27 82 9 49Z"/>
+  <path fill="#f3f5f8" d="M17 39Q34 51 54 48Q71 45 75 64C65 78 41 76 27 65Q41 70 45 68Q21 65 17 39Z"/>
+  <path d="M22 47Q40 63 57 57M25 54Q42 67 59 63M33 63Q48 70 58 68"/>
+  <path fill="#41454c" d="M96 22L107 29L94 27Z"/><circle cx="91" cy="21" r="1.3" fill="#222"/>
+  <path fill="#9da6b0" d="M38 7Q39 17 46 17Q39 18 38 27Q37 18 30 17Q37 16 38 7M54 22l2 5 4 1-4 1-2 5-1-5-4-1 4-1z"/></g></svg>
+  <svg class="nc-blue" viewBox="0 0 330 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="330" height="112" fill="#e4f1ff"/><circle cx="263" cy="38" r="26" fill="#fffefa"/>
+  <path fill="#accef1" d="M0 77Q46 63 112 72T230 60L306 33L330 41V112H0"/>
+  <path fill="#6097d4" d="M0 90L211 84L330 58V112H0Z"/><path fill="#305fa2" d="M0 97Q87 88 166 95T330 85V112H0"/>
+  <path stroke="#fff" fill="none" d="M179 103h35m10-4h70m-38 6h15m-63-16h18m35-6h48"/>
+  <path fill="white" d="M238 86V35L214 85ZM242 85V47L260 85Z"/><path fill="#1c3971" d="M211 88H265L258 94H220Z"/>
+  <path stroke="#3268ac" fill="none" d="M185 19q4-2 8 3q2-6 9-6M172 29q4-2 6 2q2-4 6-4"/></svg>
+  <svg class="nc-snow" viewBox="0 0 110 110" aria-hidden="true">
+  <g fill="none" stroke="#497c81"><circle cx="55" cy="55" r="51" stroke-dasharray="1 4"/><circle cx="55" cy="55" r="44" stroke="#9bbebe"/>
+  ${Array.from({length:6},(_,i)=>`<g transform="rotate(${60*i} 55 55)"><path d="M55 55V13M45 22l10 9 10-9M47 31l8 8 8-8M55 48l-7-7 7-6 7 6z"/><path fill="#fff" d="M55 9l3 7-3 6-3-6z"/><circle cx="72" cy="26" r="2" fill="#fff"/></g>`).join('')}</g></svg>`;
+  css.textContent+=`
+    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=swan]{--paper:#fff;--wash:#f4f5f6;--ink:#23252a;--dim:#646971;--line:#dfe1e5;--accent:#41464e;--metal:#767e88;--gem:#e4e7ea;--glow:#fff;--on:white}
+    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=blue]{--paper:#fff;--wash:#edf4ff;--ink:#112e60;--dim:#455e81;--line:#d2e1f5;--accent:#2056a4;--metal:#3966ab;--gem:#bcdafe;--glow:#fff;--on:white}
+    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=snow]{--paper:#f9fdfd;--wash:#e4f3f3;--ink:#1d414a;--dim:#486a73;--line:#cbe1e1;--accent:#285964;--metal:#457580;--gem:#c2e7e9;--glow:#f3f6ff;--on:white}
+    #jhm-panel[data-tone=swan] .nc-print{width:36%}
+    #jhm-panel[data-tone=swan] svg.nc-swan,#jhm-panel[data-tone=snow] svg.nc-snow{display:block;width:100%;height:auto}
+    #jhm-panel[data-tone=swan] .nc-art{border-block:1px solid var(--line);border-radius:0}
+    #jhm-panel[data-tone=swan] #jhm-pp{background:#32353a;color:white}
+    #jhm-panel[data-tone=blue] .nc-art{isolation:isolate;overflow:hidden;align-items:flex-start;padding:14px 15px}
+    #jhm-panel[data-tone=blue] .nc-print,#jhm-panel[data-tone=blue] svg.nc-blue{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+    #jhm-panel[data-tone=blue] .nc-details{max-width:57%;gap:3px}
+    #jhm-panel[data-tone=blue] .nc-details strong{-webkit-line-clamp:1}
+    #jhm-panel[data-tone=blue] .nc-details span{color:var(--ink);width:fit-content;max-width:100%;padding:0 4px;background:#ffffffaa;border-radius:3px}
+    #jhm-panel[data-tone=snow] .nc-art{background:radial-gradient(ellipse at 80% 0,#fff,transparent 55%),linear-gradient(135deg,#d3f2ea,#e1eaff 52%,#fbfaff);flex-direction:row-reverse;padding:7px 15px}
+    #jhm-panel[data-tone=snow] .nc-print{width:32%}
+    #jhm-panel .jhm-sec{gap:8px;padding-inline:15px}
+    #jhm-panel #jhm-sel{max-width:75px}
+    #jhm-panel #nc-bond{height:232px;overflow:auto;margin:0 14px;font-size:13px;scrollbar-width:thin;overscroll-behavior:contain}
+    #jhm-panel.nc-gallery #nc-bond{height:174px}
+    #jhm-panel.editing #nc-bond,#jhm-panel.nc-bond-open .jhm-list{display:none}
+    #jhm-panel #nc-bond button{min-height:34px;color:var(--accent);font-size:13px;overflow-wrap:anywhere}
+    #jhm-panel #nc-bond .nc-actions{display:flex;justify-content:space-evenly;gap:5px;margin-block:5px}
+    #jhm-panel #nc-bond .nc-actions button{background:var(--wash);flex:1;padding-inline:3px}
+    #jhm-panel #nc-bond .nc-mark{display:flex;align-items:center;border-top:1px solid var(--line)}
+    #jhm-panel #nc-bond .nc-mark button:first-child{flex:1;text-align:left}
+    #jhm-panel #nc-bond .nc-info{color:var(--dim);font-size:12px;overflow-wrap:anywhere}
+    @media(max-height:720px){#jhm-panel.nc-gallery #nc-bond{height:116px}}
+    @media(max-width:355px){#jhm-panel .jhm-sec{gap:4px;padding-inline:10px}#jhm-panel #jhm-sel{max-width:60px}#jhm-panel .jhm-sec button{letter-spacing:0}}
+  `;
   D.head.appendChild(css);
 
   /* ---------- 结构 ---------- */
@@ -357,24 +468,31 @@
         <button data-tone-id="jade" style="--swatch:#c3dcf6">雾蓝</button>
         <button data-tone-id="night" style="--swatch:#f8df93">奶油黄</button>
         <button data-tone-id="iris" style="--swatch:#c7b6ef">月下鸢尾</button>
+        <button data-tone-id="vinyl" style="--swatch:#efb7ac">玫瑰黑胶</button>
+        <button data-tone-id="trip" style="--swatch:#addce3">海岸车票</button>
+        <button data-tone-id="field" style="--swatch:#cadbb4">白雏菊</button>
+        <button data-tone-id="swan" style="--swatch:#fff">白天鹅</button>
+        <button data-tone-id="blue" style="--swatch:#89b8f0">蔚蓝帆影</button>
+        <button data-tone-id="snow" style="--swatch:#cbebea">初雪</button>
       </div>
       <label>悬浮球题字<input id="jhm-sign" maxlength="2" placeholder="曲"></label>
       <label>歌词字号<input id="jhm-size" type="range" min="11" max="19"><output id="jhm-px"></output></label>
       <div id="jhm-save" role="status"></div><div><button type="button" id="jhm-out">导出歌单</button> <button type="button" id="jhm-in">合并导入</button><input type="file" accept=".json" hidden id="jhm-file"></div>
     </section>
+    ${gallery.replace('<div class="nc-print">','<div class="nc-print">'+duetArt)}
     <div class="jhm-sr"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input id="jhm-kw" placeholder="搜曲目、歌手、专辑" autocomplete="off">
       <button id="jhm-go">搜索</button>
     </div>
     <div class="jhm-sec">
-      <button id="jhm-back" title="回到曲单"><span id="jhm-lbl">曲单</span></button><button id="jhm-liked">收藏</button>
+      <button id="jhm-back" title="回到曲单"><span id="jhm-lbl">曲单</span></button><button id="jhm-liked">收藏</button><button id="nc-tab">共听</button>
       <span class="jhm-pick">
         <select id="jhm-sel" title="换个音源再找">
           ${SOURCES.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}
         </select>
       </span>
     </div>
-    <div class="jhm-list" id="jhm-box"><div class="jhm-tip">曲单空空。<br>搜一首，或等他哼一句。</div></div>
+    <section id="nc-bond" hidden></section><div class="jhm-list" id="jhm-box"><div class="jhm-tip">曲单空空。<br>搜一首，或等他哼一句。</div></div>
     <div class="jhm-ft">
       <div class="jhm-now" id="jhm-now">—</div>
       <div class="jhm-bar" id="jhm-bar"><i id="jhm-fill"></i></div>
@@ -398,11 +516,23 @@
   try{pref=JSON.parse(W.localStorage.getItem(prefKey))||{}}catch{}
   const size=$('jhm-size'),sign=$('jhm-sign'),prefs=$('jhm-prefs'),settings=$('jhm-settings');
   size.value=Number(pref.size)||13;sign.value=String(pref.sign||'曲').slice(0,2);
+  const labels={vinyl:'SIDE A',trip:'CÔTE  ·  PASS',field:'HERBARIUM',swan:'SWAN LAKE',blue:'RIVIERA',snow:'FIRST SNOW'};
+  const card=p.querySelector('.nc-details');
+  function paintCard(){
+    const song=queue[cur];
+    card.querySelector('small').textContent=(labels[pref.tone]||'')+'  /  '+String(Math.max(0,cur+1)).padStart(2,'0');
+    card.querySelector('strong').textContent=song?song.name:'挑一首喜欢的歌';
+    card.querySelector('span').textContent=song?(artist(song)||LABEL(srcOf(song))):'从曲单或搜索开始';
+    const now=$('jhm-now');
+    now.classList.toggle('nc-repeat',!now.textContent||now.textContent==='—'||!!song&&now.textContent===song.name+' · '+artist(song));
+  }
   function stylePlayer(tone,save=true){
-    if(!['paper','jade','night','iris'].includes(tone))tone='jade';
+    if(!['paper','jade','night','iris','vinyl','trip','field','swan','blue','snow'].includes(tone))tone='jade';
     pref={tone,sign:Array.from(sign.value.trim())[0]||'曲',size:Number(size.value)};
     for(const el of [p,ball,L])el.dataset.tone=tone;
     p.querySelector('.nc-title small').textContent=tone==='iris'?'月 下 鸢 尾':'夜 曲 · 聽 音';
+    p.classList.toggle('nc-gallery',!!labels[tone]);
+    if(save)paintCard();
     ball.textContent=pref.sign;
     L.style.setProperty('--lysize',size.value+'px');
     $('jhm-px').textContent=size.value+' px';
@@ -414,6 +544,7 @@
   sign.onchange=()=>{stylePlayer(pref.tone);sign.value=pref.sign};
   size.oninput=()=>stylePlayer(pref.tone);
   function showPrefs(open){
+    if(!open&&!bond.hidden)showBond();
     p.classList.toggle('editing',open);prefs.hidden=!open;
     settings.textContent=open?'返回':'设置';settings.setAttribute('aria-expanded',String(open));
     positionPanel();
@@ -932,7 +1063,7 @@
   }
   note('搜索',route.value==='gd'?'GD':'QJQQ → GD');
   route.onchange=()=>{
-    generation++;seq++;cache.clear();lrcCache.clear();cool.clear();
+    generation++;seq++;browse=null;if(mode==='search'){mode='queue';render()}cache.clear();lrcCache.clear();cool.clear();
     try{W.localStorage.setItem('jhm-route-v1',route.value)}catch{}
     note('搜索',route.value==='gd'?'GD':'QJQQ → GD');
     note('播放','下次点歌生效');
@@ -961,7 +1092,7 @@
           let data;
           if(id==='gd')data=await gdApi(q);
           else if(id==='qj'){
-            const raw=JSON.parse(await requestPublic('https://metings.qjqq.cn/Search?'+new URLSearchParams({keywords:q.name,limit:Math.min(20,q.count||12)})));
+            const raw=JSON.parse(await requestPublic('https://metings.qjqq.cn/Search?'+new URLSearchParams({keywords:q.name,limit:q.count===20?100:Math.min(100,q.count||12)})));
             if(!Array.isArray(raw.data))throw Error('搜索格式异常');
             data=raw.data.filter(x=>x&&/^\d+$/.test(x.id)&&typeof x.name==='string').map(x=>({name:x.name,id:x.id,artist:x.artist_string||x.artists||'',source:'netease'}));
           }else{
@@ -970,7 +1101,7 @@
             data={lyric};
           }
           if(q.types==='search'&&!data.length){empty=true;continue}
-          note(kind,names[id]);return data;
+          if(q.types==='search')data.via=id;note(kind,names[id]);return data;
         }catch(err){last=err;cool.set(slot,Date.now()+60000);note(kind,names[id]+' 暂不可用')}
       }
       if(empty)return [];
@@ -1028,7 +1159,11 @@
     const list = (Array.isArray(r) ? r : [])
       .filter(x => x && x.id)
       .map(x => Object.assign({}, x, { source: x.source || src }));
-    if (list.length) cache.set(ck, list);
+    list.sourceId=src;list.term=kw;list.via=r?.via||'gd';
+    if(list.length){
+      if(cache.size>=60)cache.delete(cache.keys().next().value);
+      cache.set(ck,list);
+    }
     return list;
   }
 
@@ -1190,7 +1325,126 @@
   }
 
   /* ---------- 渲染 ---------- */
+  let browse=null;
+  function footer(){
+    if(!browse||mode!=='search'||!results.length)return;
+    const b=D.createElement('button');
+    b.id='jhm-more';b.type='button';
+    b.textContent=browse.done?'本线路暂无更多结果':browse.error||('继续搜索 · GD 第 '+browse.page+' 页');
+    b.disabled=browse.done;
+    b.onclick=moreSongs;
+    $('jhm-box').appendChild(b);
+  }
+  async function moreSongs(){
+    const state=browse,id=seq,btn=$('jhm-more'),box=$('jhm-box');
+    if(!btn||btn.disabled||!state||state.done||mode!=='search')return;
+    btn.disabled=true;btn.textContent='正在查找更多歌曲…';
+    const active=()=>!cleaned&&state===browse&&seq===id&&mode==='search';
+    try{
+      const known=new Set(results.map(key));
+      let added=0;
+      for(let attempt=0;attempt<2&&!state.done&&!added;attempt++){
+        const rows=await gdApi({types:'search',source:state.src,name:state.term,count:20,pages:state.page});
+        if(!active())return;
+        if(!Array.isArray(rows))throw Error('接口返回异常');
+        const list=rows.filter(t=>t&&t.id!=null&&typeof t.name==='string').map(t=>({...t,source:t.source||state.src}));
+        const signature=JSON.stringify(list.map(key));
+        if(!list.length||state.pages.has(signature)){state.done=true;break}
+        state.pages.add(signature);state.page++;
+        for(const song of list)if(!known.has(key(song))){results.push(song);known.add(key(song));added++}
+      }
+      const top=box.scrollTop;
+      state.error=added?'':'本批已收录 · 继续搜索';
+      render();box.scrollTop=top;
+    }catch(e){
+      if(!active())return;
+      btn.disabled=false;btn.textContent=state.error=explain(e)+' · 点此重试';
+    }
+  }
+  const bond=$('nc-bond'),tab=$('nc-tab');
+  function closeBond(){
+    p.classList.remove('nc-bond-open');tab.classList.remove('active');bond.hidden=true;bond.replaceChildren();
+  }
+  function room(){
+    const st=typeof SillyTavern!=='undefined'?SillyTavern:W.SillyTavern?.getContext?.();
+    if(!st)return null;
+    const group=st.groupId!=null&&st.groupId!=='';
+    const actor=group?null:st.characters?.[st.characterId];
+    const id=group?'g:'+st.groupId:actor?.avatar?'a:'+actor.avatar:null;
+    if(!id)return null;
+    const chatId=st.getCurrentChatId?.()||'';
+    const base=['nc-1',st.user?.handle||st.userHandle||'',id];
+    return {name:group?'当前群聊':actor.name||st.name2,theme:JSON.stringify(base),chat:chatId?JSON.stringify([...base,chatId]):null,messages:st.chat||[]};
+  }
+  function showBond(message=''){
+    p.classList.add('nc-bond-open');bond.hidden=false;bond.replaceChildren();
+    for(const id of ['jhm-liked','jhm-back'])$(id).classList.remove('active');
+    tab.classList.add('active');
+    function node(parent,tag,text,cls,action){
+      const el=D.createElement(tag);el.className=cls||'';el.textContent=text;parent.appendChild(el);
+      if(action)el.onclick=()=>{try{
+        const live=room();
+        if(!live||live.chat!==ctx.chat||live.theme!==ctx.theme){showBond();return}
+        action(live);
+      }catch{showBond('操作失败，请检查浏览器存储。')}};
+      return el;
+    }
+    let ctx,theme,marks;
+    try{
+      ctx=room();
+      if(!ctx){node(bond,'div','打开角色卡或群聊后，就可以一起听歌了。','nc-info');return}
+      theme=JSON.parse(W.localStorage.getItem(ctx.theme)||'null');
+      marks=ctx.chat?JSON.parse(W.localStorage.getItem(ctx.chat)||'[]'):[];
+      if(!Array.isArray(marks))throw Error();
+    }catch{node(bond,'div','暂时无法读取角色或本地记录。','nc-info');return}
+    const song=queue[cur];
+    const snapshot=song&&{name:song.name,artist:artist(song),source:srcOf(song),id:song.id,lyric_id:song.lyric_id};
+    const playSaved=t=>{
+      if(!t||!t.name||t.id==null)return;
+      merge([t]);onlyLiked=false;play(queue.findIndex(q=>ident(q)===ident(t)));
+    };
+    node(bond,'div','与 '+ctx.name+' 共听 · '+(song?song.name:'请先选择一首歌'));
+    const actions=node(bond,'div','','nc-actions');
+    node(actions,'button',theme?'更换专曲':'设为专曲','',()=>{
+      if(!snapshot)return showBond('请先从曲单选一首歌');
+      W.localStorage.setItem(ctx.theme,JSON.stringify(snapshot));showBond('已记住这首专曲');
+    });
+    node(actions,'button','标记最新对话','',live=>{
+      if(!snapshot||!ctx.chat)return showBond('请先选歌并打开对话');
+      let i=live.messages.length-1;
+      while(i>=0&&(live.messages[i].is_system||!live.messages[i].mes))i--;
+      if(i<0)return showBond('还没有可标记的对话');
+      const m=live.messages[i],time=String(m.send_date??'');
+      const next=[{i,time,t:snapshot},...marks.filter(x=>x.i!==i||x.time!==time)];
+      W.localStorage.setItem(ctx.chat,JSON.stringify(next));showBond('已标记第 '+i+' 楼');
+    });
+    node(bond,'div',message||'仅本机保存 · 点击歌名播放，点击楼层回看','nc-info');
+    if(theme){
+      const row=node(bond,'div','','nc-mark');
+      node(row,'button','♪ 专曲 · '+theme.name,'',()=>playSaved(theme));
+      node(row,'button','解除','',()=>{W.localStorage.removeItem(ctx.theme);showBond()});
+    }
+    for(const [idx,mark] of marks.entries()){
+      const row=node(bond,'div','','nc-mark');
+      node(row,'button',mark.t.name,'',()=>playSaved(mark.t));
+      node(row,'button','#'+mark.i,'',live=>{
+        let i=mark.i;
+        if(mark.time&&String(live.messages[i]?.send_date)!==mark.time){
+          const matches=live.messages.map((m,j)=>String(m.send_date)===mark.time?j:-1).filter(j=>j>=0);
+          if(matches.length!==1)return showBond('原楼层已变动，无法确定位置');
+          i=matches[0];
+        }
+        const el=D.querySelector('#chat .mes[mesid="'+Number(i)+'"]');
+        if(!el)return showBond('请先向上加载这段历史对话');
+        el.scrollIntoView({block:'center',behavior:'smooth'});p.classList.remove('on');positionLyric();
+      });
+      node(row,'button','移除','',()=>{W.localStorage.setItem(ctx.chat,JSON.stringify(marks.filter((_,j)=>j!==idx)));showBond()});
+    }
+  }
+  tab.onclick=()=>{seq++;if(!bond.hidden){mode='queue';render()}else showBond()};
   function render() {
+    closeBond();
+    paintCard();
     const box = $('jhm-box'), arr = mode === 'queue' ? queue : results;
     $('jhm-lbl').textContent = mode === 'queue' ? '曲单 · '+queue.length : '搜索 · '+results.length;
     const liked=queue.filter(t=>t.jhmLiked===true).length;
@@ -1213,6 +1467,7 @@
         <div class="a">${esc(artist(t))}<span class="jhm-tag">${esc(LABEL(srcOf(t)))}</span></div>
         ${mode === 'queue' ? '<button aria-label="切换收藏" class="star '+(t.jhmLiked?'liked':'')+'" data-star="'+i+'">'+glyph('heart')+'</button><button aria-label="移出曲单" class="x" data-x="' + i + '">'+glyph('x')+'</button>' : ''}
       </div>`).join('');
+    footer();
   }
   render();
   $('jhm-now').textContent=queue[cur]?queue[cur].name+' · '+artist(queue[cur]):'';
@@ -1237,6 +1492,7 @@
     const i = +row.dataset.i;
     if (mode === 'queue') play(i);
     else {
+      if(browse)browse.top=$('jhm-box').scrollTop;
       onlyLiked=false;const t = results[i];
       const at = queue.findIndex(q => key(q) === key(t));
       if (at >= 0) { mode = 'queue'; render(); play(at); }
@@ -1320,13 +1576,23 @@
 
   /* ---------- 搜索 ---------- */
   async function doSearch() {
+    if($('jhm-kw').value.trim())closeBond();
     const kw = $('jhm-kw').value.trim(); if (!kw) return;
+    if(browse&&browse.kw===kw&&browse.selected===curSrc&&results.length&&mode==='queue'){
+      seq++;mode='search';render();$('jhm-box').scrollTop=browse.top;return;
+    }
+    browse=null;
     $('jhm-box').innerHTML = '<div class="jhm-tip">寻曲中……</div>';
     const id=++seq;
     try{
       const rows=await searchSmart(kw,20);
       if(cleaned||id!==seq)return;
-      results=rows;mode='search';render();
+      const unique=new Map();
+      for(const t of rows)if(!unique.has(key(t)))unique.set(key(t),t);
+      results=[...unique.values()];
+      const first=rows.via==='qj'?1:2;
+      browse={kw,selected:curSrc,src:rows.sourceId,term:rows.term,page:first,pages:new Set(first===1?[]:[JSON.stringify(rows.map(key))]),done:false,top:0};
+      mode='search';render();$('jhm-box').scrollTop=0;
     }catch(e){
       if(cleaned||id!==seq)return;
       $('jhm-box').innerHTML='<div class="jhm-tip">'+esc(explain(e))+'</div>';
@@ -1373,6 +1639,7 @@
   }
 
   if (typeof eventOn === 'function' && typeof tavern_events !== 'undefined') {
+    if(tavern_events.CHAT_CHANGED)eventOn(tavern_events.CHAT_CHANGED,()=>{if(!cleaned&&!bond.hidden)showBond()});
     eventOn(tavern_events.MESSAGE_RECEIVED, scanMessage);
     if (tavern_events.MESSAGE_SENT) {
       eventOn(tavern_events.MESSAGE_SENT, scanMessage);
@@ -1399,6 +1666,10 @@
      条目通常运行在一个沙箱 iframe 中，而播放器 DOM 和 Audio 在父页面里。
      条目关闭时 iframe 会被卸载，因此要在当前窗口的卸载生命周期里主动清理父页面。
   */
+  const statusWatch=new W.MutationObserver(paintCard);
+  statusWatch.observe($('jhm-now'),{childList:true,characterData:true,subtree:true});
+  paintCard();
+  for(const event of ['playing','pause','ended','error','waiting'])audio.addEventListener(event,()=>p.classList.toggle('nc-playing',event==='playing'));
   let cleaned=false, watcher, timer;
   const owner=window.frameElement, doc=document;
   function cleanup(){
@@ -1406,7 +1677,7 @@
     cleaned=true; ++track; ++seq; ++lrcToken;
     const safe=fn=>{try{fn()}catch(e){console.warn('[听曲]',e)}};
     D.removeEventListener('visibilitychange',checkSleep);W.clearTimeout(undoId);W.clearInterval(clockId);
-    safe(()=>watcher?.disconnect());
+    statusWatch.disconnect();safe(()=>watcher?.disconnect());
     safe(()=>W.clearInterval(timer));
     for(const el of [ball,L,p,css])safe(()=>el.remove());
     safe(()=>audio.pause());
