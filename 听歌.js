@@ -1023,7 +1023,7 @@
     if (p.classList.contains('on')) {
       seq++;mode='queue';render();status();
       positionPanel();
-      setTimeout(() => $('jhm-kw').focus(), 260);
+      setTimeout(() => { if (!cleaned) $('jhm-kw')?.focus(); }, 260);
     }
     positionLyric();
   };
@@ -1032,22 +1032,29 @@
      条目通常运行在一个沙箱 iframe 中，而播放器 DOM 和 Audio 在父页面里。
      条目关闭时 iframe 会被卸载，因此要在当前窗口的卸载生命周期里主动清理父页面。
   */
-  let cleaned = false;
-  function cleanup() {
-    if (cleaned) return;
-    cleaned = true;
-    try { audio.pause(); audio.src = ''; } catch (e) {}
-    dragCleanups.forEach(fn => fn());
-    W.removeEventListener('resize', onViewportResize);
-    [ball, L, p, css].forEach(el => { if (el && el.parentNode) el.parentNode.removeChild(el); });
-    W.__jhmCleanup = null;
-    window.removeEventListener('pagehide', cleanup);
-    window.removeEventListener('beforeunload', cleanup);
-    window.removeEventListener('unload', cleanup);
+  let cleaned=false, watcher, timer;
+  const owner=window.frameElement, doc=document;
+  function cleanup(){
+    if(cleaned)return;
+    cleaned=true; ++track; ++seq; ++lrcToken;
+    const safe=fn=>{try{fn()}catch(e){console.warn('[听曲]',e)}};
+    safe(()=>watcher?.disconnect());
+    safe(()=>W.clearInterval(timer));
+    for(const el of [ball,L,p,css])safe(()=>el.remove());
+    safe(()=>audio.pause());
+    safe(()=>{audio.removeAttribute('src');audio.load()});
+    dragCleanups.forEach(safe);
+    safe(()=>W.removeEventListener('resize',onViewportResize));
+    if(W.__jhmCleanup===cleanup)W.__jhmCleanup=null;
+    for(const name of ['pagehide','beforeunload','unload'])safe(()=>window.removeEventListener(name,cleanup));
   }
-
-  W.__jhmCleanup = cleanup;
-  window.addEventListener('pagehide', cleanup, { once: true });
-  window.addEventListener('beforeunload', cleanup, { once: true });
-  window.addEventListener('unload', cleanup, { once: true });
+  W.__jhmCleanup=cleanup;
+  for(const name of ['pagehide','beforeunload','unload'])window.addEventListener(name,cleanup,{once:true});
+  if(owner){
+    const check=()=>{if(!owner.isConnected||owner.contentDocument!==doc||W.__jhmCleanup!==cleanup)cleanup()};
+    watcher=new W.MutationObserver(check);
+    watcher.observe(D.documentElement,{childList:true,subtree:true});
+    timer=W.setInterval(check,1500);
+    check();
+  }
 })();
