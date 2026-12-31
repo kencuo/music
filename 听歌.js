@@ -361,7 +361,9 @@
     <div class="nc-details"><small></small><strong></strong><span></span></div></div>`;
   css.textContent+=`
     :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=vinyl]{--paper:#fff7f3;--ink:#482d38;--dim:#805962;--line:#e9cfd0;--wash:#f7e5e4;--accent:#963f54;--metal:#a25865;--gem:#efc1bd;--glow:#ffe9dd;--on:white}
-    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=trip]{--paper:#f5fbfc;--ink:#194459;--dim:#466779;--line:#bfd8dc;--wash:#deeff1;--accent:#206079;--metal:#397285;--gem:#b4dfe3;--glow:#fef8df;--on:white}
+    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=trip]{--paper:#f5fbfc;--ink:#194459;--dim:#466779;--line:#bfd8dc;--wash:#deeff1;--accent:#206079;--metal:#397285;--gem:#c5e1ef;--glow:#f6fcff;--on:white}
+    #jhm-panel[data-tone=trip]{background:linear-gradient(175deg,#eaf5fb 0%,#f9fcfd 40%,#f3f9fc 100%)}
+    #jhm-panel[data-tone=trip] .jhm-row.cur{background:linear-gradient(100deg,#e1f0f7,#edf6fa)}
     :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=field]{--paper:#fbfbf1;--ink:#354937;--dim:#586953;--line:#d4ddc6;--wash:#eaf0de;--accent:#506843;--metal:#637657;--gem:#cedfb9;--glow:#fff7e7;--on:white}
     #jhm-panel .nc-art,#jhm-panel .nc-print>*{display:none}
     #jhm-panel.nc-gallery .nc-crest,#jhm-panel.nc-gallery .nc-title small{display:none}
@@ -505,11 +507,43 @@
     #jhm-panel.nc-whisper #nc-bond{height:clamp(295px,55dvh,435px)}
     #jhm-panel #nc-bond .nc-info{line-height:1.5}
   `;
+  css.textContent+=`
+    #jhm-ball[data-tone]{box-sizing:border-box;width:46px;height:46px;padding:2px;border:none;outline:none;opacity:1;
+      color:var(--ink);background:linear-gradient(135deg,#fff 4%,var(--metal) 21%,#fff 38%,var(--metal) 62%,#fff 80%,var(--metal));
+      box-shadow:0 0 0 .65px var(--metal),0 2px 3px #14213021,0 5px 14px #182c451f}
+    #jhm-ball .nc-enamel{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;position:relative;pointer-events:none;
+      background:radial-gradient(ellipse at 30% 15%,#ffffffdb,transparent 48%),linear-gradient(152deg,var(--glow),var(--gem) 67%,var(--glow));
+      box-shadow:inset 0 0 0 .75px var(--metal),inset 0 0 0 1.5px #ffffffa0,inset 0 -2px 5px #182a4015}
+    #jhm-ball .nc-enamel *{pointer-events:none}
+    #jhm-ball .nc-seal{display:block;width:100%;height:100%;position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 .6px 0 #fffd)}
+    #jhm-ball .nc-engrave{font:500 20px/1 "STKaiti","KaiTi",Georgia,serif;text-shadow:0 1px 0 #fffd}
+    #jhm-ball.nc-letter .nc-monogram{display:none}
+    #jhm-ball .nc-orbit{transform-origin:50% 50%}
+    #jhm-ball.playing .nc-orbit{animation:nc-jewel 18s linear infinite}
+    @keyframes nc-jewel{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){#jhm-ball.playing .nc-orbit{animation:none}}
+    #jhm-panel #nc-mark-style{max-width:130px;background:var(--wash);font-size:14px}
+  `;
   D.head.appendChild(css);
 
   /* ---------- 结构 ---------- */
   const ball = D.createElement('div');
-  ball.id = 'jhm-ball'; ball.textContent = '曲'; ball.title = '听曲';
+  ball.id = 'jhm-ball'; ball.title='Nocturne · 听曲';
+  ball.setAttribute('aria-label',ball.title);
+  ball.innerHTML=`<span class="nc-enamel"><svg class="nc-seal" viewBox="0 0 100 100" aria-hidden="true">
+    <g class="nc-orbit" fill="var(--metal)">
+      <circle cx="50" cy="50" r="43.8" fill="none" stroke="var(--metal)" stroke-width="1.1" stroke-dasharray="61.8 7" stroke-dashoffset="-3.5"/>
+      <path d="M50 2l2.7 4.2L50 11l-2.7-4.8zM50 89l2.7 4.8L50 98l-2.7-4.2zM2 50l4.2-2.7L11 50l-4.8 2.7zm87 0l4.8-2.7L98 50l-4.2 2.7z"/>
+    </g>
+    <g class="nc-monogram" fill="currentColor">
+      <path d="M26 27C32 27 36 27 42 25L63 63L60 75L35 31Q32 29 26 29Z"/>
+      <path d="M36 28L39 28L30 69C27 84 14 76 19 70Q22 67 24 71C25 75 26 74 28 68Z"/>
+      <path d="M59 73L69 29C72 16 84 19 82 26Q79 31 76 26C75 23 73 23 72 30L62 75H59Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="2.45" stroke-linecap="round" d="M24 57C14 44 37 42 50 52S80 61 79 46Q78 40 73 41"/>
+      <path fill="var(--accent)" d="M52 12C53 19 54 21 60 22C54 23 53 25 52 32C51 25 50 23 44 22C50 21 51 19 52 12Z"/>
+      <path fill="var(--metal)" d="M48 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+    </g>
+  </svg><span class="nc-engrave"></span></span>`;
 
   const L = D.createElement('div');
   L.id = 'jhm-lrc';
@@ -537,7 +571,8 @@
         <button data-tone-id="blue" style="--swatch:#89b8f0">蔚蓝帆影</button>
         <button data-tone-id="snow" style="--swatch:#c4defa">初雪</button>
       </div>
-      <label>悬浮球题字<input id="jhm-sign" maxlength="2" placeholder="曲"></label>
+      <label>悬浮球标志<select id="nc-mark-style"><option value="seal">Nocturne 银徽</option><option value="letter">自定义题字</option></select></label>
+      <label id="nc-sign-line">悬浮球题字<input id="jhm-sign" maxlength="2" placeholder="曲"></label>
       <label>歌词字号<input id="jhm-size" type="range" min="11" max="19"><output id="jhm-px"></output></label>
       <div id="jhm-save" role="status"></div><div><button type="button" id="jhm-out">导出歌单</button> <button type="button" id="jhm-in">合并导入</button><input type="file" accept=".json" hidden id="jhm-file"></div>
     </section>
@@ -577,6 +612,9 @@
   let pref={};
   try{pref=JSON.parse(W.localStorage.getItem(prefKey))||{}}catch{}
   const size=$('jhm-size'),sign=$('jhm-sign'),prefs=$('jhm-prefs'),settings=$('jhm-settings');
+  const markStyle=$('nc-mark-style');
+  markStyle.value=pref.markStyle==='letter'||(!pref.markStyle&&pref.sign&&pref.sign!=='曲')?'letter':'seal';
+  markStyle.onchange=()=>stylePlayer(pref.tone);
   size.value=Number(pref.size)||13;sign.value=String(pref.sign||'曲').slice(0,2);
   const labels={paper:'LA PERLE',jade:'CIEL BLEU',night:'TEA TIME',iris:'LUNA',vinyl:'SIDE A',trip:'CÔTE  ·  PASS',field:'HERBARIUM',swan:'SWAN LAKE',blue:'RIVIERA',snow:'FIRST SNOW'};
   const card=p.querySelector('.nc-details');
@@ -590,12 +628,15 @@
   }
   function stylePlayer(tone,save=true){
     if(!['paper','jade','night','iris','vinyl','trip','field','swan','blue','snow'].includes(tone))tone='jade';
-    pref={tone,sign:Array.from(sign.value.trim())[0]||'曲',size:Number(size.value)};
+    pref={tone,markStyle:markStyle.value,sign:Array.from(sign.value.trim())[0]||'曲',size:Number(size.value)};
     for(const el of [p,ball,L])el.dataset.tone=tone;
     p.querySelector('.nc-title small').textContent=tone==='iris'?'月 下 鸢 尾':'夜 曲 · 聽 音';
     p.classList.toggle('nc-gallery',!!labels[tone]);
     if(save)paintCard();
-    ball.textContent=pref.sign;
+    const custom=markStyle.value==='letter';
+    $('nc-sign-line').hidden=!custom;
+    ball.classList.toggle('nc-letter',custom);
+    ball.querySelector('.nc-engrave').textContent=custom?pref.sign:'';
     L.style.setProperty('--lysize',size.value+'px');
     $('jhm-px').textContent=size.value+' px';
     prefs.querySelectorAll('[data-tone-id]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.toneId===tone)));
