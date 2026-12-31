@@ -308,6 +308,30 @@
   #jhm-panel .jhm-bar i{background:var(--metal)}
   #jhm-panel #jhm-prefs button[data-tone-id]{padding-inline:7px;font-size:13px}
   `;
+  const irisMoon=`<svg class="nc-crest nc-moon" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".8">
+    <circle cx="32" cy="32" r="29" stroke-dasharray="1 2"/>
+    <circle cx="32" cy="32" r="26"/>
+    <path fill="currentColor" stroke="none" d="M35 13A19 19 0 1 0 51 39A17 17 0 0 1 35 13"/>
+    <ellipse cx="32" cy="32" rx="34" ry="9" transform="rotate(-32 32 32)"/>
+    <path fill="currentColor" d="M40 16Q41 25 48 26Q41 27 40 36Q39 27 32 26Q39 25 40 16"/>
+    <circle cx="51" cy="15" r="2" fill="#fffcf7"/><circle cx="12" cy="51" r="1.8" fill="currentColor"/>
+  </svg>`;
+  css.textContent+=`
+    :is(#jhm-panel,#jhm-ball,#jhm-lrc)[data-tone=iris]{
+      --paper:#faf8ff;--wash:#ece7fb;--ink:#393352;--dim:#695e80;--line:#dcd5ed;--accent:#705493;--on:white;--metal:#826aa3;--glow:#f2e5fa;--gem:#d9d4f5;color-scheme:light}
+    #jhm-panel .jhm-hd svg.nc-moon{display:none}
+    #jhm-panel[data-tone=iris] .jhm-hd svg.nc-crest:first-child{display:none}
+    #jhm-panel[data-tone=iris] .jhm-hd svg.nc-moon{display:block}
+    #jhm-panel[data-tone=iris]{background:radial-gradient(ellipse at 0 0,#e3e4fc,transparent 43%),radial-gradient(ellipse at 100% 10%,#fbe8f6,transparent 32%),linear-gradient(168deg,#faf8ff 52%,#eae9fc);border-color:#c6bedc;box-shadow:inset 0 0 0 2px #ffffff96,0 14px 46px #392e5e32}
+    #jhm-panel[data-tone=iris] .jhm-row.cur{background:linear-gradient(105deg,#e2ddf9,#f7e8f7);border-radius:10px}
+    #jhm-panel[data-tone=iris] .jhm-ft:before{background:#f4f2fe;content:"·  ✧  ·"}
+    #jhm-panel[data-tone=iris] #jhm-pp,#jhm-ball[data-tone=iris]{background:radial-gradient(circle at 32% 18%,#fff 1%,#ede2fc 37%,#c0c1e8);box-shadow:inset 0 0 0 1px white,0 3px 11px #50357b23}
+    #jhm-panel[data-tone=iris] #jhm-credit{color:var(--dim)}
+    #jhm-panel #jhm-prefs .nc-tones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    #jhm-panel #jhm-prefs .nc-tones button{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+    #jhm-panel .nc-tones button:before{content:"";display:block;width:11px;height:11px;border:1px solid #0002;border-radius:50%;background:var(--swatch)}
+    #jhm-panel .nc-tones button[aria-pressed=true]{outline:1px solid var(--metal);outline-offset:-1px}
+  `;
   D.head.appendChild(css);
 
   /* ---------- 结构 ---------- */
@@ -321,14 +345,19 @@
   const p = D.createElement('div');
   p.id = 'jhm-panel';
   p.innerHTML = `
-    <div class="jhm-hd">${crest}<div class="nc-title">Nocturne<small>夜 曲 · 聽 音</small></div></div>
+    <div class="jhm-hd">${crest}${irisMoon}<div class="nc-title">Nocturne<small>夜 曲 · 聽 音</small></div></div>
     <button id="jhm-undo" hidden>已移出曲单　撤销</button>
     <div id="jhm-snooze" hidden><button data-min="15">15 分钟后暂停</button><button data-min="30">30 分钟后暂停</button><button data-min="60">60 分钟后暂停</button><button data-min="0">取消定时</button></div>
     <div class="tools"><button id="jhm-sleep" aria-label="睡眠定时" title="睡眠定时"></button><button id="jhm-settings" aria-expanded="false">设置</button><button id="jhm-close" aria-label="收起播放器">×</button></div>
     <section hidden id="jhm-prefs">
       <label>网易云线路<select id="jhm-route"><option value="auto">自动优选</option><option value="inj">Injahow 优先</option><option value="qi">七杰优先</option><option value="gd">仅 GD</option></select></label>
       <div id="jhm-report" style="font-size:12px;display:block;overflow-wrap:anywhere"></div>
-      <div>配色 <button data-tone-id="paper">珍珠白</button><button data-tone-id="jade">雾蓝</button><button data-tone-id="night">奶油黄</button></div>
+      <div class="nc-tones" role="group" aria-label="配色">
+        <button data-tone-id="paper" style="--swatch:#fffefd">珍珠白</button>
+        <button data-tone-id="jade" style="--swatch:#c3dcf6">雾蓝</button>
+        <button data-tone-id="night" style="--swatch:#f8df93">奶油黄</button>
+        <button data-tone-id="iris" style="--swatch:#c7b6ef">月下鸢尾</button>
+      </div>
       <label>悬浮球题字<input id="jhm-sign" maxlength="2" placeholder="曲"></label>
       <label>歌词字号<input id="jhm-size" type="range" min="11" max="19"><output id="jhm-px"></output></label>
       <div id="jhm-save" role="status"></div><div><button type="button" id="jhm-out">导出歌单</button> <button type="button" id="jhm-in">合并导入</button><input type="file" accept=".json" hidden id="jhm-file"></div>
@@ -370,9 +399,10 @@
   const size=$('jhm-size'),sign=$('jhm-sign'),prefs=$('jhm-prefs'),settings=$('jhm-settings');
   size.value=Number(pref.size)||13;sign.value=String(pref.sign||'曲').slice(0,2);
   function stylePlayer(tone,save=true){
-    if(!['paper','jade','night'].includes(tone))tone='jade';
+    if(!['paper','jade','night','iris'].includes(tone))tone='jade';
     pref={tone,sign:Array.from(sign.value.trim())[0]||'曲',size:Number(size.value)};
     for(const el of [p,ball,L])el.dataset.tone=tone;
+    p.querySelector('.nc-title small').textContent=tone==='iris'?'月 下 鸢 尾':'夜 曲 · 聽 音';
     ball.textContent=pref.sign;
     L.style.setProperty('--lysize',size.value+'px');
     $('jhm-px').textContent=size.value+' px';
