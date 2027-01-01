@@ -38,7 +38,7 @@
   const W = window.parent || window;
   const D = W.document || document;
 
-  const LABEL = id => (SOURCES.find(s => s.id === id) || {}).label || id;
+  const LABEL = id => ({local:'本机',cloud:'私人音乐库',catalog:'Apple · 打开官方页'})[id] || (SOURCES.find(s => s.id === id) || {}).label || id;
 
   /* 脚本重载后旧元素还挂在父页面上，但监听器已随旧沙箱失效 → 先清干净再注入 */
   if (typeof W.__jhmCleanup === 'function') { try { W.__jhmCleanup(); } catch (e) {} }
@@ -508,7 +508,7 @@
     #jhm-panel #nc-bond .nc-info{line-height:1.5}
   `;
   css.textContent+=`
-    #jhm-ball[data-tone]{box-sizing:border-box;width:46px;height:46px;padding:2px;border:none;outline:none;opacity:1;
+    #jhm-ball[data-tone]{box-sizing:border-box;width:40px;height:40px;padding:2px;border:none;outline:none;opacity:1;
       color:var(--ink);background:linear-gradient(135deg,#fff 4%,var(--metal) 21%,#fff 38%,var(--metal) 62%,#fff 80%,var(--metal));
       box-shadow:0 0 0 .65px var(--metal),0 2px 3px #14213021,0 5px 14px #182c451f}
     #jhm-ball .nc-enamel{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;position:relative;pointer-events:none;
@@ -523,6 +523,21 @@
     @keyframes nc-jewel{to{transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce){#jhm-ball.playing .nc-orbit{animation:none}}
     #jhm-panel #nc-mark-style{max-width:130px;background:var(--wash);font-size:14px}
+  `;
+  css.textContent+=`
+  #jhm-panel .nc-shelf{margin:0 15px 5px;font:13px/1.5 system-ui;color:var(--ink)}
+  #jhm-panel .nc-shelf summary{cursor:pointer;color:var(--accent);padding:6px 4px;letter-spacing:1px}
+  #jhm-panel .nc-shelf[open]{background:var(--wash);border-radius:10px;padding:5px 9px}
+  #jhm-panel .nc-shelf button{padding:7px 9px;font-size:13px;background:var(--paper);margin:2px 0;min-height:33px}
+  #jhm-panel .nc-shelf small,#jhm-panel .nc-shelf output{display:block;color:var(--dim);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+  #jhm-panel .nc-shelf div{margin:4px 0}
+  #jhm-panel .nc-shelf #nc-library{max-height:132px;overflow:auto}
+  #jhm-panel .nc-shelf #nc-library button{width:100%;text-align:left;overflow-wrap:anywhere}
+  #jhm-panel .nc-shelf #nc-health{line-height:1.7}
+  #jhm-panel .nc-shelf hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+  #jhm-panel:is(.editing,.nc-whisper) .nc-shelf{display:none}
+  #jhm-panel:has(.nc-shelf[open]) :is(.jhm-sec,.jhm-list,.jhm-sr,.nc-art){display:none!important}
+  #jhm-panel #nc-shelf-body{max-height:42dvh;overflow:auto;overscroll-behavior:contain}
   `;
   D.head.appendChild(css);
 
@@ -557,7 +572,7 @@
     <div id="jhm-snooze" hidden><button data-min="15">15 分钟后暂停</button><button data-min="30">30 分钟后暂停</button><button data-min="60">60 分钟后暂停</button><button data-min="0">取消定时</button></div>
     <div class="tools"><button id="jhm-sleep" aria-label="睡眠定时" title="睡眠定时"></button><button id="jhm-settings" aria-expanded="false">设置</button><button id="jhm-close" aria-label="收起播放器">×</button></div>
     <section hidden id="jhm-prefs">
-      <label>搜歌线路<select id="nc-search-provider"><option value="auto">自动优选</option><option value="qj">仅 QJQQ</option><option value="gd">仅 GD</option></select></label>
+      <label>搜歌线路<select id="nc-search-provider"><option value="auto">自动优选</option><option value="catalog">Apple 目录</option><option value="qj">仅 QJQQ</option><option value="gd">仅 GD</option></select></label>
       <label>网易云播放<select id="jhm-route"><option value="auto">自动优选</option><option value="inj">Injahow 优先</option><option value="qi">七杰优先</option><option value="gd">仅 GD</option></select></label>
       <div id="jhm-report" style="font-size:12px;display:block;overflow-wrap:anywhere"></div>
       <div class="nc-tones" role="group" aria-label="配色">
@@ -578,6 +593,20 @@
       <div id="jhm-save" role="status"></div><div><button type="button" id="jhm-out">导出歌单</button> <button type="button" id="jhm-in">合并导入</button><input type="file" accept=".json" hidden id="jhm-file"></div>
     </section>
     ${gallery.replace('<div class="nc-print">','<div class="nc-print">'+duetArt+miniatures)}
+    <details class="nc-shelf" id="nc-shelf">
+      <summary>音乐库 · 平台搜索 · 线路</summary>
+      <section id="nc-shelf-body">
+        <div><button id="nc-local">导入本机</button> <button id="nc-upload">上传到酒馆</button> <button id="nc-refresh">刷新</button></div>
+        <input hidden type="file" multiple id="nc-pick" accept=".mp3,.flac,.m4a">
+        <small>MP3 / FLAC / M4A · 本机文件仅存此浏览器。上传会占用当前酒馆账号的服务器空间。</small>
+        <output id="nc-notice" aria-live="polite"></output><div id="nc-library"></div>
+        <hr><small id="nc-lookup"></small>
+        <div id="nc-links"></div>
+        <hr><button id="nc-check">检测线路</button> <button id="nc-retry">恢复 GD 试用</button>
+        <output id="nc-health"></output>
+        <small>检测使用固定关键词，不播放音频。播放线路在实际播放时记录。</small>
+      </section>
+    </details>
     <div class="jhm-sr"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input id="jhm-kw" placeholder="搜曲目、歌手、专辑" autocomplete="off">
       <button id="jhm-go">搜索</button>
@@ -649,6 +678,7 @@
   size.oninput=()=>stylePlayer(pref.tone);
   function showPrefs(open){
     if(!open&&!bond.hidden)showBond();
+    if(open)$('nc-shelf').open=false;
     if(open&&activeTalk)showBond();
     p.classList.toggle('editing',open);prefs.hidden=!open;
     settings.textContent=open?'返回':'设置';settings.setAttribute('aria-expanded',String(open));
@@ -728,8 +758,9 @@
     const raw=JSON.stringify({queue,currentIndex:cur,time:stamp});
     if(localOK)try{W.localStorage.setItem(localKey,raw)}catch(e){localOK=false;console.warn(e)}
     if(cloudOK)try{
-      updateVariablesWith(v=>{v[field]=raw;return v},scope);
-      if(getVariables(scope)[field]!==raw)throw Error('未写入');
+      const shared=JSON.stringify({queue:queue.filter(t=>t.source!=='local'),currentIndex:queue[cur]?.source==='local'?-1:queue.slice(0,cur+1).filter(t=>t.source!=='local').length-1,time:stamp});
+      updateVariablesWith(v=>{v[field]=shared;return v},scope);
+      if(getVariables(scope)[field]!==shared)throw Error('未写入');
     }catch(e){cloudOK=false;console.warn(e)}
     status();
   }
@@ -745,11 +776,12 @@
     const best=b&&(!a||b.time>a.time)?b:a;
     if(best){queue=best.queue.slice();cur=best.currentIndex;stamp=best.time}
     const before=queue.length;
+    if(best===b&&a&&b)merge(a.queue.filter(t=>t.source==='local'));
     if(old&&!best){queue=old.queue;cur=old.currentIndex}
     else if(old&&best&&localOK)merge(old.queue);
-    if(queue.length!==before||(a&&!b&&cloudOK))saveQueue();
+    if((queue.length!==before&&old)||(a&&!b&&cloudOK))saveQueue();
     else if(b&&best===b&&localOK&&(!a||a.time<b.time)){
-      try{W.localStorage.setItem(localKey,JSON.stringify(b))}catch(e){localOK=false}
+      try{W.localStorage.setItem(localKey,JSON.stringify({queue,currentIndex:cur,time:stamp}))}catch(e){localOK=false}
     }
     status();
   }
@@ -1135,15 +1167,51 @@
   let until=0;
   const pending=new Map();
   function explain(e){
+    if(e?.message?.includes('GD 暂停'))return e.message;
     if(until>Date.now())return '服务限频，'+Math.ceil((until-Date.now())/1000)+' 秒后再试';
     return e?.name==='AbortError'?'请求超时，请稍后重试':e instanceof TypeError?'GD 连接失败，稍后重试':e?.message||'请求失败';
   }
-  async function gdApi(q){
-    if(q.types==='search'&&provider.value==='qj')return [];
+  let failures=0,blocked=0;
+  const health=new Map();
+  function reason(e){
+    if(e?.name==='AbortError')return '请求超时';
+    if(e?.name==='TypeError')return '连接或跨域失败';
+    return (e?.message||'未知错误').slice(0,65);
+  }
+  function record(id,start,error){
+    const last=health.get(id);
+    health.set(id,{ms:Math.round(performance.now()-start),ok:!error,why:error?reason(error):last?.why});
+    paintHealth();
+  }
+  function paintHealth(){
+    const rows=['GD','QJQQ','Apple','Injahow歌词','七杰歌词','Injahow','七杰','酒馆上传'].map(id=>{
+      const m=health.get(id);
+      const wait=id==='GD'?Math.ceil((Math.max(blocked,until)-Date.now())/1000):0;
+      return id+' · '+(wait>0?'暂停 '+wait+' 秒':m?(m.ok?'正常':'失败'):'未检测')+(m?' · '+m.ms+' ms':'')+(m?.why?' · 上次失败 '+m.why:'');
+    });
+    $('nc-health').textContent=rows.join('\n');
+  }
+  async function timed(id,fn){
+    const start=performance.now();
+    try{const data=await fn();record(id,start);return data}
+    catch(e){record(id,start,e);throw e}
+  }
+  async function gdApi(q,probe=false){
+    if(!probe&&q.types==='search'&&['qj','catalog'].includes(provider.value))return [];
+    if(Date.now()<blocked)throw Error('GD 暂停中，请稍后再试');
     if(Date.now()<until)throw Error('服务限频');
     const k=JSON.stringify(q);
     if(pending.has(k))return pending.get(k);
-    const job=(async()=>{
+    const job=timed('GD',async()=>{
+      try{const data=await gdAttempt(q);failures=0;blocked=0;return data}
+      catch(e){
+        if(Date.now()>=until&&++failures>=2){blocked=Date.now()+300000;failures=0}
+        throw e;
+      }
+    }).finally(()=>pending.delete(k));
+    pending.set(k,job);return job;
+  }
+  async function gdAttempt(q){
       try{return await requestApi(API_TARGETS[preferredApiTarget],q)}
       catch(e){
         if(until>Date.now()||/HTTP 4/.test(e.message))throw e;
@@ -1153,8 +1221,6 @@
         catch(second){throw until>Date.now()||!e.message.includes('521')?second:e}
         preferredApiTarget=next;return result;
       }
-    })().finally(()=>pending.delete(k));
-    pending.set(k,job);return job;
   }
   const routes={inj:'https://api.injahow.cn/meting/',qi:'https://api.qijieya.cn/meting/'};
   const names={inj:'Injahow',qi:'七杰',gd:'GD 音乐台',qj:'QJQQ'};
@@ -1167,8 +1233,11 @@
   try{provider.value=W.localStorage.getItem('nc-search-v1')||(route.value==='gd'?'gd':'auto')}catch{}
   if(!provider.value)provider.value='auto';
   function syncProvider(){
-    const locked=provider.value==='qj';
+    const locked=['qj','catalog'].includes(provider.value);
     srcSelect.disabled=locked;srcSelect.value=locked?'netease':curSrc;
+    srcSelect.querySelector('option[value="catalog"]')?.remove();
+    if(provider.value==='catalog'){srcSelect.add(new W.Option('Apple','catalog'));srcSelect.value='catalog';note('搜索','Apple 官方目录 · 点击结果打开官方页');return}
+    srcSelect.querySelector('option[value="catalog"]')?.remove();
     note('搜索',locked?'QJQQ · 仅网易云，最多 100 首':provider.value==='gd'?'仅 GD':'网易云优先 QJQQ，其他音源和翻页用 GD');
   }
   provider.onchange=()=>{
@@ -1195,6 +1264,18 @@
       return await res.text();
     }finally{clearTimeout(timeout)}
   }
+  function lookupQj(q){return timed('QJQQ',async()=>{
+            const raw=JSON.parse(await requestPublic('https://metings.qjqq.cn/Search?'+new URLSearchParams({keywords:q.name,limit:q.count===20?100:Math.min(100,q.count||12)})));
+            if(!Array.isArray(raw.data))throw Error('搜索格式异常');
+            return raw.data.filter(x=>x&&/^\d+$/.test(x.id)&&typeof x.name==='string').map(x=>({name:x.name,id:x.id,artist:x.artist_string||x.artists||'',source:'netease'}));
+  })}
+  async function catalog(term,limit=100){
+    return timed('Apple',async()=>{
+      const data=JSON.parse(await requestPublic('https://itunes.apple.com/search?'+new URLSearchParams({term,country:'tw',entity:'song',limit})));
+      if(!Array.isArray(data.results))throw Error('目录格式异常');
+      return data.results.filter(x=>x.trackId&&x.trackName).map(x=>({id:x.trackId,source:'catalog',name:x.trackName,artist:x.artistName||'',page:x.trackViewUrl}));
+    });
+  }
   async function api(q){
     const onlyQ=q.types==='search'&&provider.value==='qj';
     if(onlyQ&&q.source!=='netease')return [];
@@ -1213,9 +1294,7 @@
           let data;
           if(id==='gd')data=await gdApi(q);
           else if(id==='qj'){
-            const raw=JSON.parse(await requestPublic('https://metings.qjqq.cn/Search?'+new URLSearchParams({keywords:q.name,limit:q.count===20?100:Math.min(100,q.count||12)})));
-            if(!Array.isArray(raw.data))throw Error('搜索格式异常');
-            data=raw.data.filter(x=>x&&/^\d+$/.test(x.id)&&typeof x.name==='string').map(x=>({name:x.name,id:x.id,artist:x.artist_string||x.artists||'',source:'netease'}));
+            data=await lookupQj(q);
           }else{
             const lyric=await requestPublic(routes[id]+'?server=netease&type=lrc&id='+encodeURIComponent(q.id));
             if(!/\[\d+:\d+/.test(lyric))continue;
@@ -1232,13 +1311,29 @@
   }
   async function startTrack(t,ticket){
     const isCurrent=()=>!cleaned&&ticket===track&&queue[cur]===t;
+    releaseBlob();
+    if(['local','cloud'].includes(srcOf(t))){
+      try{
+        let url;
+        if(t.source==='local'){
+          const data=await dbOp('get',t.id);
+          if(!isCurrent())return;
+          if(!data?.file)throw Error('此设备没有该文件，请重新导入');
+          url=blobURL=W.URL.createObjectURL(data.file);
+        }else url=privateURL(t.id);
+        audio.loop=playMode==='single';audio.src=url;
+        credit.textContent=LABEL(t.source);$('jhm-now').textContent=t.name+' · '+artist(t);
+        await audio.play();if(isCurrent())playing(true);
+      }catch(e){if(isCurrent())$('jhm-now').textContent=e.name==='NotAllowedError'?'点播放键继续':e.name==='NotSupportedError'?'文件不可用或格式不支持':reason(e)}
+      return;
+    }
     const ids=srcOf(t)==='netease'&&route.value!=='gd'&&/^\d+$/.test(t.id)
       ?(route.value==='qi'?['qi','inj','gd']:['inj','qi','gd']):['gd'];
     let last;
     for(const id of ids){
       if(!isCurrent())return;
       if(id!=='gd'&&cool.get(id+'播放')>Date.now())continue;
-      credit.textContent='连接中 · '+names[id];
+      const began=performance.now();credit.textContent='连接中 · '+names[id];
       try{
         const url=id==='gd'?await resolve(t):routes[id]+'?server=netease&type=url&id='+encodeURIComponent(t.id);
         if(!isCurrent())return;
@@ -1250,7 +1345,7 @@
           await Promise.race([audio.play(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('音频超时')),8500)})]);
         }finally{clearTimeout(timer)}
         if(!isCurrent())return;
-        note('播放',names[id]);credit.textContent='播放 · '+names[id];
+        if(id!=='gd')record(names[id],began);note('播放',names[id]);credit.textContent='播放 · '+names[id];
         $('jhm-now').textContent=t.name+' · '+artist(t);
         playing(true);ball.classList.add('playing');
         if(lrcOn)loadLyric(t);
@@ -1260,7 +1355,7 @@
         if(e.name==='NotAllowedError'){
           credit.textContent=names[id];$('jhm-now').textContent='点一下播放键继续';if(lrcOn)loadLyric(t);return;
         }
-        last=e;cool.set(id+'播放',Date.now()+45000);
+        if(id!=='gd')record(names[id],began,e);last=e;cool.set(id+'播放',Date.now()+45000);
         audio.pause();audio.removeAttribute('src');audio.load();
       }
     }
@@ -1274,7 +1369,7 @@
 
   /* 单源搜索。空结果不写缓存 —— 否则一次限频就把这个关键词钉死了。 */
   async function searchOne(src, kw, n) {
-    const ck = src + '|' + kw + '|' + n;
+    const ck = generation+'|'+src + '|' + kw + '|' + n;
     if (cache.has(ck)) return cache.get(ck);
     const r = await api({ types: 'search', source: src, name: kw, count: n, pages: 1 });
     const list = (Array.isArray(r) ? r : [])
@@ -1389,6 +1484,7 @@
   }
 
   async function fetchLyric(t) {
+    if(['local','cloud'].includes(srcOf(t)))return [];
     const id = t.lyric_id || t.id;
     const ck = srcOf(t) + ':' + id;
     if (lrcCache.has(ck)) return lrcCache.get(ck);
@@ -1707,6 +1803,10 @@
     else {
       if(browse)browse.top=$('jhm-box').scrollTop;
       onlyLiked=false;const t = results[i];
+      if(t.source==='catalog'){
+        const url=/^https:\/\/music\.apple\.com\//.test(t.page)?t.page:'https://music.apple.com/tw/search?term='+encodeURIComponent(t.name+' '+artist(t));
+        W.open(url,'_blank','noopener,noreferrer');return;
+      }
       const at = queue.findIndex(q => key(q) === key(t));
       if (at >= 0) { mode = 'queue'; render(); play(at); }
       else { queue.push(t); saveQueue(); mode = 'queue'; render(); play(queue.length - 1); }
@@ -1798,6 +1898,7 @@
     $('jhm-box').innerHTML = '<div class="jhm-tip">寻曲中……</div>';
     const id=++seq;
     try{
+      if(provider.value==='catalog'){await showCatalog(kw,id);return}
       const rows=await searchSmart(kw,20);
       if(cleaned||id!==seq)return;
       const unique=new Map();
@@ -1817,7 +1918,7 @@
 
   /* ---------- 标签自动点曲 ---------- */
   async function addByName(kw, autoplay) {
-    if (!kw) return;
+    if (!kw||provider.value==='catalog') return;
     try {
       const r = await searchSmart(kw, 5);
       if (!r.length) { console.warn('[听曲] 未找到：' + kw); return; }
@@ -1864,6 +1965,117 @@
     console.warn('[听曲] 未取到酒馆助手事件接口，自动点曲不可用，手动搜索仍正常。');
   }
 
+  /* 私人音乐库 */
+  const shelf=$('nc-shelf'),notice=$('nc-notice'),lib=$('nc-library'),picker=$('nc-pick');
+  const indexField='nc_private_files_v1';
+  let blobURL='',uploadMode=false,libraryEpoch=0;
+  function releaseBlob(){if(blobURL)W.URL.revokeObjectURL(blobURL);blobURL=''}
+  function dbOp(action,value){
+    return new Promise((ok,fail)=>{
+      const open=W.indexedDB.open('nocturne-audio-v1',1);
+      open.onupgradeneeded=()=>open.result.createObjectStore('tracks',{keyPath:'id'});
+      open.onerror=()=>fail(open.error);
+      open.onsuccess=()=>{
+        const db=open.result,tx=db.transaction('tracks',action==='put'?'readwrite':'readonly');
+        const store=tx.objectStore('tracks'),req=action==='list'?store.getAllKeys():store[action](value);
+        tx.oncomplete=()=>{ok(req.result);db.close()};
+        tx.onabort=()=>{fail(tx.error);db.close()};
+      };
+    });
+  }
+  function privateURL(id){
+    if(!/^nc-[0-9a-f]{32}\.(mp3|flac|m4a)$/.test(id))throw Error('文件标识无效');
+    return new URL('/user/files/'+id,W.location.origin).href;
+  }
+  function uploadSong(file,ext){
+    return timed('酒馆上传',async()=>{
+      const ctx=typeof SillyTavern!=='undefined'?SillyTavern:W.SillyTavern?.getContext?.();
+      if(!ctx?.getRequestHeaders||typeof updateVariablesWith!=='function')throw Error('请在酒馆助手中打开');
+      const id='nc-'+Array.from(W.crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')+'.'+ext;
+      const raw=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=()=>fail(reader.error);reader.readAsDataURL(file)});
+      const res=await W.fetch('/api/files/upload',{method:'POST',credentials:'same-origin',headers:{...ctx.getRequestHeaders(),'Content-Type':'application/json'},body:JSON.stringify({name:id,data:raw})});
+      if(!res.ok)throw Error(res.status===413?'文件超过酒馆或反代上传限制':'上传 HTTP '+res.status);
+      const data=await res.json();
+      if(!['/user/files/'+id,'user/files/'+id].includes(data.path))throw Error('返回的文件路径不匹配');
+      const song={id,source:'cloud',name:file.name.replace(/\.[^.]+$/,''),artist:'私人音乐库'};
+      updateVariablesWith(v=>{v[indexField]=[...(v[indexField]||[]),song];return v},scope);
+      if(!getVariables(scope)[indexField]?.some(t=>t.id===id))throw Error('文件已上传，目录未写入');
+      return song;
+    });
+  }
+  function localSong(id){return {id,source:'local',name:id.split('|').slice(2).join('|').replace(/\.[^.]+$/,''),artist:'本机音乐'}}
+  async function refreshLibrary(){
+    const version=++libraryEpoch;let rows=[],errors=[];
+    try{rows=(getVariables(scope)[indexField]||[]).filter(x=>x.source==='cloud'&&typeof x.name==='string')}catch{errors.push('酒馆目录不可用')}
+    try{rows.push(...(await dbOp('list')).map(localSong))}catch{errors.push('本机存储不可用')}
+    if(cleaned||version!==libraryEpoch)return;
+    lib.replaceChildren();
+    for(const t of rows){
+      const b=D.createElement('button');b.type='button';b.textContent=LABEL(t.source)+' · '+t.name;
+      b.onclick=()=>{merge([t]);onlyLiked=false;shelf.open=false;play(queue.findIndex(x=>key(x)===key(t)))};
+      lib.appendChild(b);
+    }
+    if(!rows.length)lib.textContent='还没有音乐文件';
+    if(errors.length)lib.append(D.createTextNode(' · '+errors.join(' · ')));
+  }
+  $('nc-local').onclick=()=>{uploadMode=false;picker.click()};
+  $('nc-upload').onclick=()=>{uploadMode=true;picker.click()};
+  $('nc-refresh').onclick=refreshLibrary;
+  picker.onchange=async()=>{
+    const files=Array.from(picker.files),cloud=uploadMode;picker.value='';
+    if(!files.length)return;
+    if(cloud&&!W.confirm('将 '+files.length+' 个文件上传至当前酒馆账号，共 '+(files.reduce((a,f)=>a+f.size,0)/1048576).toFixed(1)+' MB。请确认你有权保存，且该账号仅供本人使用。'))return;
+    const errors=[];let count=0;
+    $('nc-local').disabled=$('nc-upload').disabled=true;
+    try{
+      for(const file of files){
+        if(cleaned)return;
+        notice.textContent=(cloud?'上传':'保存')+'中 · '+file.name;
+        try{
+          const ext=file.name.split('.').pop().toLowerCase();
+          if(!['mp3','flac','m4a'].includes(ext)||!file.size)throw Error('格式不支持或文件为空');
+          if(cloud)await uploadSong(file,ext);
+          else{const id=[file.size,file.lastModified,file.name].join('|');await dbOp('put',{id,file})}
+          count++;
+        }catch(e){errors.push(file.name+' · '+reason(e))}
+      }
+      notice.textContent='已保存 '+count+' 首，点下方歌名加入曲单并播放。'+errors.join('；');
+      await refreshLibrary();
+    }finally{if(!cleaned)$('nc-local').disabled=$('nc-upload').disabled=false}
+  };
+  async function showCatalog(term,id){
+    try{
+      const songs=await catalog(term);
+      if(cleaned||seq!==id)return;
+      browse=null;mode='search';results=songs;render();$('jhm-box').scrollTop=0;
+      if(!songs.length)$('jhm-box').textContent='Apple 目录没有匹配结果';
+    }catch(e){if(!cleaned&&id===seq)$('jhm-box').textContent='Apple 目录 · '+reason(e)}
+  }
+  function links(){
+    const song=queue[cur],term=(song?song.name+' '+artist(song):$('jhm-kw').value).trim();
+    $('nc-lookup').textContent=term?'查找 · '+term:'先选歌，或先在搜索框输入关键词';
+    const list=$('nc-links');list.replaceChildren();
+    for(const [label,base] of Object.entries({'Apple 目录':'','街声':'https://streetvoice.com/search/?q=','Spotify':'https://open.spotify.com/search/','YouTube Music':'https://music.youtube.com/search?q=','SoundCloud':'https://soundcloud.com/search/sounds?q='})){
+      const b=D.createElement('button');b.type='button';b.textContent=label;b.disabled=!term;
+      b.onclick=()=>{
+        if(base)W.open(base+encodeURIComponent(term),'_blank','noopener,noreferrer');
+        else{shelf.open=false;closeBond();$('jhm-kw').value=term;$('jhm-box').textContent='查询 Apple 目录…';showCatalog(term,++seq)}
+      };list.append(b,D.createTextNode(' '));
+    }
+  }
+  shelf.ontoggle=()=>{if(cleaned)return;if(shelf.open){closeBond();links();refreshLibrary();paintHealth()}positionPanel()};
+  audio.addEventListener('play',()=>{if(shelf.open)links()});
+  const healthTick=W.setInterval(()=>{if(shelf.open)paintHealth()},1000);
+  $('nc-retry').onclick=()=>{blocked=failures=0;paintHealth();$('nc-check').click()};
+  $('nc-check').onclick=async()=>{
+    const b=$('nc-check');b.disabled=true;b.textContent='检测中…';
+    const q={types:'search',source:'netease',name:'许飞',pages:1,count:3};
+    await Promise.allSettled([lookupQj(q),catalog('许飞',3),gdApi(q,true),...Object.entries(routes).map(([id,base])=>timed(names[id]+'歌词',async()=>{
+      const l=await requestPublic(base+'?server=netease&type=lrc&id=306675');
+      if(!/\[\d+:\d+/.test(l))throw Error('未返回时间轴');
+    }))]);
+    if(!cleaned){b.disabled=false;b.textContent='检测线路';paintHealth()}
+  };
   /* ---------- 开关 ---------- */
   ball.onclick = () => {
     if (suppressBallClick) return;
@@ -1894,7 +2106,7 @@
     statusWatch.disconnect();safe(()=>watcher?.disconnect());
     safe(()=>W.clearInterval(timer));
     for(const el of [ball,L,p,css])safe(()=>el.remove());
-    safe(()=>audio.pause());
+    safe(()=>audio.pause());safe(releaseBlob);W.clearInterval(healthTick);
     safe(()=>{audio.removeAttribute('src');audio.load()});
     dragCleanups.forEach(safe);
     safe(()=>W.removeEventListener('resize',onViewportResize));
