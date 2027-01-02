@@ -1051,6 +1051,8 @@
     { url: 'https://music-api.gdstudio.xyz/api.php', signed: false, label: 'GD API旧接口' }
   ];
   const API_TIME = 'https://music.gdstudio.xyz/time';
+  // JOOX 单独走旧版公开接口。这样 GD 新接口熔断或签名失败时，JOOX 仍能独立工作。
+  const JOOX_API = 'https://music-api.gdstudio.xyz/api.php';
   const API_HOST = 'music.gdstudio.xyz';
   const API_VERSION = '2026.07.21';
   const API_TIMEOUT = 6000;
@@ -1184,7 +1186,7 @@
     paintHealth();
   }
   function paintHealth(){
-    const rows=['GD','QJQQ','Apple','Injahow歌词','七杰歌词','Injahow','七杰','酒馆上传'].map(id=>{
+    const rows=['GD','JOOX','QJQQ','Apple','Injahow歌词','七杰歌词','Injahow','七杰','酒馆上传'].map(id=>{
       const m=health.get(id);
       const wait=id==='GD'?Math.ceil((Math.max(blocked,until)-Date.now())/1000):0;
       return id+' · '+(wait>0?'暂停 '+wait+' 秒':m?(m.ok?'正常':'失败'):'未检测')+(m?' · '+m.ms+' ms':'')+(m?.why?' · 上次失败 '+m.why:'');
@@ -1210,6 +1212,19 @@
       }
     }).finally(()=>pending.delete(k));
     pending.set(k,job);return job;
+  }
+  async function jooxApi(q){
+    const start=performance.now();
+    try{
+      const url=JOOX_API+'?'+new URLSearchParams(q).toString();
+      const response=await fetchTimed(url,{headers:{accept:'application/json, text/javascript, */*; q=0.01'}},API_TIMEOUT);
+      const text=await response.text();
+      let data;try{data=JSON.parse(text)}catch{}
+      if(!response.ok)throw Error('JOOX HTTP '+response.status);
+      if(!data||typeof data!=='object'||(q.types==='search'&&!Array.isArray(data)))throw Error('JOOX 返回异常');
+      if(data.error||data.code===-1)throw Error('JOOX 音源返回错误');
+      record('JOOX',start);return data;
+    }catch(e){record('JOOX',start,e);throw e}
   }
   async function gdAttempt(q){
       try{return await requestApi(API_TARGETS[preferredApiTarget],q)}
@@ -1277,6 +1292,7 @@
     });
   }
   async function api(q){
+    if(q.source==='joox')return jooxApi(q);
     const onlyQ=q.types==='search'&&provider.value==='qj';
     if(onlyQ&&q.source!=='netease')return [];
     if(q.types==='search'?(q.source!=='netease'||provider.value==='gd'):(q.types==='url'||q.source!=='netease'||route.value==='gd'))return gdApi(q);
@@ -1384,11 +1400,22 @@
   }
 
   async function searchAll(kw,n){
-    for(const source of AUTO.slice(0,2)){
-      let list;try{list=await searchOne(source,kw,n)}catch(e){if(source!==AUTO[0]||cleaned)throw e;continue}
-      if(list.length)return list;
-    }
-    return [];
+    const sources=AUTO.slice(0,2);
+    const settled=await Promise.allSettled(sources.map(source=>searchOne(source,kw,n)));
+    if(cleaned)throw Error('已关闭');
+    const merged=[];const seen=new Set();let firstError;
+    settled.forEach((item,index)=>{
+      if(item.status==='fulfilled')for(const song of item.value||[]){
+        // 同名曲保留不同音源版本，用户可以直接挑 JOOX 的完整音频。
+        const k=key(song);
+        if(!seen.has(k)){seen.add(k);merged.push(song)}
+      }
+      else if(!firstError)firstError=item.reason;
+    });
+    if(!merged.length&&firstError)throw firstError;
+    // 自动模式把网易云和 JOOX 的首批结果合并，避免网易云一有结果就把 JOOX 截掉。
+    merged.sourceId='auto';merged.term=kw;merged.via='auto';
+    return merged.slice(0,Math.min(100,Math.max(n,n*2)));
   }
   const search = (kw, n = 20) => provider.value==='qj'?searchOne('netease',kw,n):curSrc === 'auto' ? searchAll(kw, n) : searchOne(curSrc, kw, n);
 
@@ -1906,7 +1933,7 @@
       results=[...unique.values()];
       note('搜索',rows.via==='qj'||provider.value==='qj'?'QJQQ · 网易云':'GD · '+LABEL(rows.sourceId||curSrc));
       const first=rows.via==='qj'?1:2;
-      browse={kw,selected:curSrc,src:rows.sourceId,term:rows.term,page:first,pages:new Set(first===1?[]:[JSON.stringify(rows.map(key))]),done:false,top:0};
+      browse={kw,selected:curSrc,src:rows.sourceId,term:rows.term,page:first,pages:new Set(first===1?[]:[JSON.stringify(rows.map(key))]),done:rows.sourceId==='auto',top:0};
       mode='search';render();$('jhm-box').scrollTop=0;
     }catch(e){
       if(cleaned||id!==seq)return;
