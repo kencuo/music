@@ -1046,18 +1046,17 @@
 
   /* ---------- 接口 ---------- */
   const API_TARGETS = [
-    { url: 'https://music.gdstudio.xyz/api.php', signed: true, label: 'GD音乐台新版' },
-    { url: 'https://music-api.gdstudio.xyz/api.php', signed: true, label: 'GD API签名接口' },
-    { url: 'https://music-api.gdstudio.xyz/api.php', signed: false, label: 'GD API旧接口' }
+    { url: 'https://music.gdstudio.xyz/api.php', origin: 'https://music.gdstudio.xyz', signed: true, label: 'GD 国际版' },
+    { url: 'https://music.gdstudio.org/api.php', origin: 'https://music.gdstudio.org', signed: true, label: 'GD 国内版' },
+    { url: 'https://music-api.gdstudio.xyz/api.php', origin: 'https://music-api.gdstudio.xyz', signed: true, label: 'GD 备用接口' }
   ];
   const API_TIME = 'https://music.gdstudio.xyz/time';
   // JOOX 单独走旧版公开接口。这样 GD 新接口熔断或签名失败时，JOOX 仍能独立工作。
   const JOOX_API = 'https://music-api.gdstudio.xyz/api.php';
-  const API_HOST = 'music.gdstudio.xyz';
-  const API_VERSION = '2026.07.21';
   const API_TIMEOUT = 6000;
   let preferredApiTarget = 0;
-  let serverTimePromise = null;
+  const signatureVersionCache = new Map();
+  const serverTimeCache = new Map();
 
   function fetchTimed(url, options, timeout) {
     if (typeof AbortController === 'undefined') return fetch(url, options);
@@ -1112,47 +1111,61 @@
       c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
   }
 
-  function makeApiSignature(payload, serverTime) {
-    const version = API_VERSION.split('.').map(part => part.length === 1 ? '0' + part : part).join('');
-    return md5(String(serverTime).slice(0, 9) + '|' + API_HOST + '|' + version + '|' + payload)
-      .slice(-8).toUpperCase();
+  async function getServerTime(origin) {
+    const cached = serverTimeCache.get(origin);
+    if (cached && cached.until > Date.now()) return cached.value;
+    const response = await fetchTimed(origin + '/time', { headers: { accept: 'text/plain' }, cache: 'no-store' }, 5000);
+    if (!response.ok) throw Error('time endpoint HTTP ' + response.status);
+    const value = (await response.text()).trim();
+    if (!/^\d{9,13}$/.test(value)) throw Error('time endpoint 返回异常');
+    const bucket = String(Math.floor(Number(value))).slice(0, 9);
+    const until = Date.now() + Math.max(1000, 10000 - (Number(value) % 10) * 1000) - 400;
+    serverTimeCache.set(origin, { value: bucket, until });
+    return bucket;
   }
 
-  function getServerTime() {
-    if (!serverTimePromise) {
-      const request = fetchTimed(API_TIME, { headers: { accept: 'text/plain' } }, 4000)
-        .then(response => {
-          if (!response.ok) throw new Error('time endpoint HTTP ' + response.status);
-          return response.text();
-        })
-        .then(value => value.trim() || String(Math.floor(Date.now() / 1000)))
-        .catch(() => String(Math.floor(Date.now() / 1000)));
-      serverTimePromise = request;
-      setTimeout(() => { if (serverTimePromise === request) serverTimePromise = null; }, 30000);
-    }
-    return serverTimePromise;
+  function getSignatureVersion(origin) {
+    const cached = signatureVersionCache.get(origin);
+    if (cached) return Promise.resolve(cached);
+    return new Promise((resolve, reject) => {
+      const frame = D.createElement('iframe');
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
+      (D.body || D.documentElement).appendChild(frame);
+      const doc = frame.contentDocument;
+      let done = false;
+      const timer = setTimeout(() => finish(Error('音乐签名版本读取超时')), 9000);
+      const cleanup = () => { clearTimeout(timer); try { frame.remove(); } catch (e) {} };
+      const finish = error => { if (done) return; done = true; cleanup(); error ? reject(error) : resolve(signatureVersionCache.get(origin)); };
+      if (!doc) return finish(Error('音乐签名环境初始化失败'));
+      const script = doc.createElement('script');
+      script.onload = () => {
+        const version = String(frame.contentWindow?.mkPlayer?.version || '').replace(/\D/g, '');
+        if (!/^\d{8,}$/.test(version)) return finish(Error('音乐签名版本无效'));
+        signatureVersionCache.set(origin, version); finish();
+      };
+      script.onerror = () => finish(Error('音乐签名脚本加载失败'));
+      script.src = origin + '/js/player.js?v=' + Date.now();
+      (doc.head || doc.documentElement).appendChild(script);
+    });
   }
 
-  function apiPayload(q, signed) {
-    if (!signed) return Promise.resolve(new URLSearchParams(q).toString());
-    const payload = q.types === 'search' ? q.name : q.id;
-    return getServerTime().then(serverTime => new URLSearchParams(Object.assign({}, q, {
-      s: makeApiSignature(encodeForSign(payload || ''), serverTime)
-    })).toString());
+  async function apiPayload(q, target) {
+    if (!target.signed) return new URLSearchParams(q).toString();
+    const field = ['url', 'pic', 'lyric', 'userlist', 'playlist'].includes(q.types) ? 'id' : 'name';
+    const value = q[field];
+    if (value == null || value === '') return new URLSearchParams(q).toString();
+    const [timeBucket, version] = await Promise.all([getServerTime(target.origin), getSignatureVersion(target.origin)]);
+    const payload = encodeForSign(value);
+    const signature = md5(timeBucket + '|' + new URL(target.url).hostname + '|' + version + '|' + payload).slice(-8).toUpperCase();
+    return new URLSearchParams(Object.assign({}, q, { s: signature })).toString();
   }
 
   async function requestApi(target, q) {
-    const body = await apiPayload(q, target.signed);
-    const rawUrl = target.signed ? target.url : target.url + '?' + body;
+    const body = await apiPayload(q, target);
+    const rawUrl = target.url + '?' + body;
     const url = PROXY ? PROXY + encodeURIComponent(rawUrl) : rawUrl;
-    const response = await fetchTimed(url, target.signed ? {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        accept: 'application/json, text/javascript, */*; q=0.01'
-      },
-      body
-    } : { headers: { accept: 'application/json, text/javascript, */*; q=0.01' } }, API_TIMEOUT);
+    const response = await fetchTimed(url, { headers: { accept: 'application/json, text/javascript, */*; q=0.01' } }, API_TIMEOUT);
     const bodyText=await response.text();
     let data;
     try{data=JSON.parse(bodyText)}catch{}
@@ -1216,13 +1229,12 @@
   async function jooxApi(q){
     const start=performance.now();
     try{
-      const url=JOOX_API+'?'+new URLSearchParams(q).toString();
-      const response=await fetchTimed(url,{headers:{accept:'application/json, text/javascript, */*; q=0.01'}},API_TIMEOUT);
-      const text=await response.text();
-      let data;try{data=JSON.parse(text)}catch{}
-      if(!response.ok)throw Error('JOOX HTTP '+response.status);
-      if(!data||typeof data!=='object'||(q.types==='search'&&!Array.isArray(data)))throw Error('JOOX 返回异常');
-      if(data.error||data.code===-1)throw Error('JOOX 音源返回错误');
+      let data,last;
+      const targets=[API_TARGETS[preferredApiTarget],...API_TARGETS.filter((_,i)=>i!==preferredApiTarget)];
+      for(const target of targets){
+        try{data=await requestApi(target,q);break}catch(e){last=e}
+      }
+      if(!data)throw last||Error('JOOX 暂不可用');
       record('JOOX',start);return data;
     }catch(e){record('JOOX',start,e);throw e}
   }
@@ -1230,7 +1242,7 @@
       try{return await requestApi(API_TARGETS[preferredApiTarget],q)}
       catch(e){
         if(until>Date.now()||/HTTP 4/.test(e.message))throw e;
-        const next=preferredApiTarget===0?2:0;
+        const next=(preferredApiTarget+1)%API_TARGETS.length;
         let result;
         try{result=await requestApi(API_TARGETS[next],q)}
         catch(second){throw until>Date.now()||!e.message.includes('521')?second:e}
